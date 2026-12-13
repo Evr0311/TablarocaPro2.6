@@ -1,1 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17212b">
+<title>Tablaroca Pro</title>
+<style>
+:root{--bg:#f3f5f7;--ink:#17212b;--muted:#687581;--accent:#176b87;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#17212b;color:white;padding:24px 20px 20px;text-align:center}
+.logo{width:68px;height:68px;border:2px solid #8cc7d7;border-radius:18px;margin:0 auto 12px;display:grid;place-items:center;font-size:25px;font-weight:800;color:#8cc7d7}
+header h1{font-size:22px;margin:0}header p{color:#c5d0d8;margin:6px 0 0;font-size:13px}
+main{padding:18px;max-width:720px;margin:auto}.section-title{font-size:18px;margin:8px 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile,.panel{background:var(--card);border-radius:16px;padding:18px;border:1px solid #e2e7eb;box-shadow:0 2px 8px #1020300a}
+.tile{min-height:124px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.tile .ico{font-size:25px;margin-bottom:10px}.tile b{display:block;font-size:16px}.tile small{color:var(--muted)}
+.panel{margin-top:16px}.hidden{display:none!important}
+button.primary,button.secondary,.back{border:0;border-radius:12px;padding:13px 16px;font:600 15px system-ui;cursor:pointer}
+.primary{background:var(--accent);color:white;width:100%;margin-top:12px}.secondary{background:#e7eef2;color:var(--ink);width:100%;margin-top:8px}
+.back{background:transparent;color:var(--accent);padding:4px 0;margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}
+input{width:100%;border:1px solid #cbd4da;border-radius:10px;padding:13px;font:16px system-ui;background:white}
+.project{padding:13px 0;border-bottom:1px solid #e7ecef}.project:last-child{border:0}
+.muted{color:var(--muted);font-size:13px}.steps{display:grid;gap:9px;margin-top:14px}
+.step{padding:14px;background:#fff;border:1px solid #e2e7eb;border-radius:12px}
+.step b{display:block}.step small{color:var(--muted)}
+footer{text-align:center;color:#89949d;font-size:12px;padding:25px}
+@media(max-width:360px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">TP</div>
+ <h1>Tablaroca Pro</h1>
+ <p>Diseño, cálculo y presupuestos de construcción</p>
+</header>
+<main>
+ <section id="home">
+  <h2 class="section-title">Inicio</h2>
+  <div class="grid">
+   <button class="tile" onclick="show('projects')"><div class="ico">▤</div><b>Proyectos</b><small>Consultar y continuar obras</small></button>
+   <button class="tile" onclick="show('new')"><div class="ico">＋</div><b>Nuevo proyecto</b><small>Registrar una nueva obra</small></button>
+   <button class="tile" onclick="show('settings')"><div class="ico">⚙</div><b>Configuración</b><small>Materiales y datos del negocio</small></button>
+  </div>
+ </section>
 
+ <section id="projects" class="hidden">
+  <button class="back" onclick="show('home')">← Inicio</button><h2 class="section-title">Proyectos</h2>
+  <div class="panel" id="projectList"><p class="muted">Todavía no hay proyectos guardados.</p></div>
+  <button class="primary" onclick="show('new')">＋ Nuevo proyecto</button>
+ </section>
+
+ <section id="new" class="hidden">
+  <button class="back" onclick="show('home')">← Inicio</button><h2 class="section-title">Nuevo proyecto</h2>
+  <div class="panel">
+   <label for="pname">Nombre del proyecto</label><input id="pname" placeholder="Ej. Casa habitación">
+   <label for="client">Nombre del cliente</label><input id="client" placeholder="Nombre completo">
+   <label for="address">Dirección de la obra</label><input id="address" placeholder="Ubicación de la obra">
+   <label for="phone">Teléfono del cliente (opcional)</label><input id="phone" inputmode="tel" placeholder="Número de teléfono">
+   <button class="primary" onclick="createProject()">Crear proyecto</button>
+  </div>
+ </section>
+
+ <section id="workspace" class="hidden">
+  <button class="back" onclick="show('projects')">← Proyectos</button>
+  <h2 class="section-title" id="workspaceTitle">Proyecto</h2>
+  <p class="muted">Flujo de trabajo del proyecto</p>
+  <div class="steps">
+   <div class="step"><b>1. Diseñador sobre fotografías y planos</b><small>Cargar una foto o plano y dibujar medidas y perfiles.</small></div>
+   <div class="step"><b>2. Sistemas constructivos</b><small>Elegir o configurar el sistema de trabajo.</small></div>
+   <div class="step"><b>3. Habitaciones y superficies</b><small>Agregar espacios, muros, plafones, pisos y divisiones.</small></div>
+   <div class="step"><b>4. Diseñador 2D</b><small>Levantar y editar medidas en plano.</small></div>
+   <div class="step"><b>5. Visualizador 3D</b><small>Revisar cómo quedará la estructura.</small></div>
+   <div class="step"><b>6. Calculadora automática</b><small>Calcular perfiles, placas, fijaciones y acabados.</small></div>
+   <div class="step"><b>7. Presupuesto PDF y WhatsApp</b><small>Preparar la cotización para el cliente.</small></div>
+  </div>
+ </section>
+
+ <section id="settings" class="hidden">
+  <button class="back" onclick="show('home')">← Inicio</button><h2 class="section-title">Configuración</h2>
+  <div class="steps">
+   <div class="step"><b>Catálogo de materiales y precios</b><small>Sección independiente del flujo de proyectos.</small></div>
+   <div class="step"><b>Datos del negocio</b><small>Logotipo, nombre comercial, contacto y dirección.</small></div>
+   <div class="step"><b>Parámetros de cálculo</b><small>Desperdicio, separaciones, espesores y consumos.</small></div>
+  </div>
+  <p class="muted">Estos módulos se habilitarán en las siguientes etapas.</p>
+ </section>
+</main>
+<footer>Versión inicial · Los datos se guardan localmente en este dispositivo.</footer>
+<script>
+const KEY='tablarocaPro_projects_v1';
+let projects=JSON.parse(localStorage.getItem(KEY)||'[]');
+function show(id){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');if(id==='projects')renderProjects();}
+function createProject(){
+ const p={id:Date.now(),name:val('pname'),client:val('client'),address:val('address'),phone:val('phone'),created:new Date().toISOString()};
+ if(!p.name){alert('Escribe el nombre del proyecto.');return;}
+ projects.unshift(p);localStorage.setItem(KEY,JSON.stringify(projects));
+ ['pname','client','address','phone'].forEach(id=>document.getElementById(id).value='');
+ openProject(p.id);
+}
+function val(id){return document.getElementById(id).value.trim();}
+function renderProjects(){
+ const el=document.getElementById('projectList');
+ if(!projects.length){el.innerHTML='<p class="muted">Todavía no hay proyectos guardados.</p>';return;}
+ el.innerHTML=projects.map(p=>`<div class="project"><b>${escapeHtml(p.name)}</b><div class="muted">${escapeHtml(p.client||'Sin cliente')} · ${new Date(p.created).toLocaleDateString('es-MX')}</div><button class="secondary" onclick="openProject(${p.id})">Abrir proyecto</button></div>`).join('');
+}
+function openProject(id){const p=projects.find(x=>x.id===id);if(!p)return;document.getElementById('workspaceTitle').textContent=p.name;show('workspace');}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+</script>
+</body></html>
