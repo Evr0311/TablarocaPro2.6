@@ -70,13 +70,53 @@ small,.muted{color:#687581}
 <div class="panel">
 <div class="module"><button onclick="openDesigner()">1. Diseñador sobre fotografías y planos</button></div>
 <div class="module"><<button onclick="openSystems()">2. Sistemas constructivos</button></div>
-<div class="module"><button onclick="coming('Habitaciones y superficies')">3. Habitaciones y superficies</button></div>
+<div class="module"><button onclick="openRooms()">3. Habitaciones y superficies</button>
 <div class="module"><button onclick="coming('Diseñador 2D')">4. Diseñador 2D</button></div>
 <div class="module"><button onclick="coming('Visualizador 3D')">5. Visualizador 3D</button></div>
 <div class="module"><button onclick="coming('Calculadora automática')">6. Calculadora automática</button></div>
 <div class="module"><button onclick="coming('Presupuesto PDF y WhatsApp')">7. Presupuesto PDF y WhatsApp</button></div>
 </div>
 </section>
+  <section id="rooms" class="hidden">
+  <h2>Habitaciones y superficies</h2>
+
+  <label>Nombre de la habitación</label>
+  <input id="roomName" placeholder="Ej. Recámara principal">
+
+  <button onclick="addRoom()">Agregar habitación</button>
+
+  <label>Habitación seleccionada</label>
+  <select id="roomSelect" onchange="renderSurfaces()"></select>
+
+  <hr>
+
+  <h3>Agregar superficie</h3>
+
+  <label>Tipo de superficie</label>
+  <select id="surfaceType">
+    <option value="muro">Muro</option>
+    <option value="techo">Techo</option>
+    <option value="piso">Piso</option>
+  </select>
+
+  <label>Nombre o ubicación</label>
+  <input id="surfaceName" placeholder="Ej. Muro norte">
+
+  <label>Ancho (metros)</label>
+  <input id="surfaceWidth" type="number" min="0" step="0.01">
+
+  <label>Alto o largo (metros)</label>
+  <input id="surfaceHeight" type="number" min="0" step="0.01">
+
+  <p>Área calculada: <strong id="surfaceArea">0.00 m²</strong></p>
+
+  <button onclick="addSurface()">Agregar superficie</button>
+
+  <h3>Superficies registradas</h3>
+  <div id="surfaceList"></div>
+
+  <button onclick="show('workspace')">Regresar al proyecto</button>
+  </section>
 <section id="systems" class="hidden">
   <h2>Sistemas constructivos</h2>
 
@@ -287,7 +327,155 @@ function saveSystem(){
   if(width <= 0 || height <= 0){
     return alert('Ingresa el ancho y el alto o largo del sistema.');
   }
+function openRooms(){
+  const p = projects.find(x => x.id === activeId);
+  if(!p) return;
 
+  if(!Array.isArray(p.rooms)) p.rooms = [];
+
+  document.getElementById('roomName').value = '';
+  renderRooms();
+  show('rooms');
+}
+
+function addRoom(){
+  const p = projects.find(x => x.id === activeId);
+  const name = document.getElementById('roomName').value.trim();
+
+  if(!p || !name){
+    return alert('Escribe el nombre de la habitación.');
+  }
+
+  if(!Array.isArray(p.rooms)) p.rooms = [];
+
+  p.rooms.push({
+    id: Date.now().toString(),
+    name,
+    surfaces: []
+  });
+
+  saveProjects();
+  document.getElementById('roomName').value = '';
+  renderRooms();
+}
+
+function renderRooms(){
+  const p = projects.find(x => x.id === activeId);
+  if(!p) return;
+
+  if(!Array.isArray(p.rooms)) p.rooms = [];
+
+  const select = document.getElementById('roomSelect');
+  select.innerHTML = '';
+
+  p.rooms.forEach(room => {
+    const option = document.createElement('option');
+    option.value = room.id;
+    option.textContent = room.name;
+    select.appendChild(option);
+  });
+
+  renderSurfaces();
+}
+
+function addSurface(){
+  const p = projects.find(x => x.id === activeId);
+  if(!p) return;
+
+  const roomId = document.getElementById('roomSelect').value;
+  const room = p.rooms.find(r => r.id === roomId);
+
+  if(!room) return alert('Primero agrega una habitación.');
+
+  const width = Number(document.getElementById('surfaceWidth').value);
+  const height = Number(document.getElementById('surfaceHeight').value);
+  const name = document.getElementById('surfaceName').value.trim();
+
+  if(width <= 0 || height <= 0){
+    return alert('Ingresa ambas medidas correctamente.');
+  }
+
+  room.surfaces.push({
+    id: Date.now().toString(),
+    type: document.getElementById('surfaceType').value,
+    name: name || 'Superficie sin nombre',
+    width,
+    height,
+    area: width * height
+  });
+
+  saveProjects();
+
+  document.getElementById('surfaceName').value = '';
+  document.getElementById('surfaceWidth').value = '';
+  document.getElementById('surfaceHeight').value = '';
+  document.getElementById('surfaceArea').textContent = '0.00 m²';
+
+  renderSurfaces();
+}
+
+function renderSurfaces(){
+  const p = projects.find(x => x.id === activeId);
+  const list = document.getElementById('surfaceList');
+  const roomId = document.getElementById('roomSelect').value;
+
+  if(!p || !list) return;
+
+  const room = p.rooms.find(r => r.id === roomId);
+
+  if(!room){
+    list.innerHTML = '<p>Agrega una habitación para comenzar.</p>';
+    return;
+  }
+
+  if(!Array.isArray(room.surfaces)) room.surfaces = [];
+
+  list.innerHTML = '';
+
+  room.surfaces.forEach(surface => {
+    const item = document.createElement('div');
+    item.className = 'card';
+
+    const typeName = {
+      muro: 'Muro',
+      techo: 'Techo',
+      piso: 'Piso'
+    }[surface.type] || surface.type;
+
+    const description = document.createElement('p');
+    description.textContent =
+      typeName + ' - ' + surface.name +
+      ' | ' + surface.width + ' × ' + surface.height +
+      ' m | ' + surface.area.toFixed(2) + ' m²';
+
+    const remove = document.createElement('button');
+    remove.textContent = 'Eliminar';
+    remove.onclick = () => {
+      room.surfaces = room.surfaces.filter(s => s.id !== surface.id);
+      saveProjects();
+      renderSurfaces();
+    };
+
+    item.appendChild(description);
+    item.appendChild(remove);
+    list.appendChild(item);
+  });
+
+  if(room.surfaces.length === 0){
+    list.innerHTML = '<p>Esta habitación todavía no tiene superficies.</p>';
+  }
+}
+
+document.getElementById('surfaceWidth').addEventListener('input', updateSurfaceArea);
+document.getElementById('surfaceHeight').addEventListener('input', updateSurfaceArea);
+
+function updateSurfaceArea(){
+  const width = Number(document.getElementById('surfaceWidth').value) || 0;
+  const height = Number(document.getElementById('surfaceHeight').value) || 0;
+
+  document.getElementById('surfaceArea').textContent =
+    (width * height).toFixed(2) + ' m²';
+}
   const spacingValue = document.getElementById('systemSpacing').value;
   const customSpacing = Number(document.getElementById('systemCustomSpacing').value);
 
