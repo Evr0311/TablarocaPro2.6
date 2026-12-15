@@ -296,6 +296,7 @@ let panMode = false;
 let panStart = null;
 let panX = 0, panY = 0;
 let loupePoint = null;
+let movingFirst = false;
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -947,6 +948,8 @@ canvas.addEventListener('pointerdown', e => {
 
   if (!first) {
     first = imgPoint;
+    movingFirst = true;
+    canvas.setPointerCapture(e.pointerId);
 
     document.getElementById('hint').textContent =
       'Marca el segundo extremo de la línea.';
@@ -994,6 +997,9 @@ canvas.addEventListener('pointerdown', e => {
       type: document.getElementById('element').value,
       orientation: document.getElementById('orientation').value
     });
+    selectedLine = lines.length - 1;
+    dragPoint = 2;
+    canvas.setPointerCapture(e.pointerId);
 
     document.getElementById('hint').textContent =
       'Línea agregada. Puedes dibujar otra o seleccionar una existente.';
@@ -1007,6 +1013,7 @@ canvas.addEventListener('pointerdown', e => {
 canvas.addEventListener('pointermove', e => {
   const p = point(e);
   if (panStart) { panX = panStart.px + p.x - panStart.x; panY = panStart.py + p.y - panStart.y; draw(); return; }
+  if (movingFirst && first) { first = canvasToImage(p.x,p.y); loupePoint = p; draw(); return; }
   if (!dragPoint || selectedLine < 0 || !image) { loupePoint = p; draw(); return; }
 
   const imgPoint = canvasToImage(p.x, p.y);
@@ -1025,7 +1032,7 @@ canvas.addEventListener('pointermove', e => {
 });
 
 canvas.addEventListener('pointerup', () => {
-  dragPoint = null; panStart = null;
+  dragPoint = null; panStart = null; movingFirst = false;
 });
 
 canvas.addEventListener('pointercancel', () => {
