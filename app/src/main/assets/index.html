@@ -43,8 +43,7 @@ small,.muted{color:#687581}
 <h3>Inicio</h3>
 <button onclick="show('projects')">Proyectos</button>
 <button onclick="show('new')">Nuevo proyecto</button>
-<button class="secondary" onclick="openMaterials()">Catálogo de materiales</button>
-<button class="secondary" onclick="openBusiness()">Datos del negocio</button>
+<button class="secondary" onclick="show('settings')">Configuración</button>
 </div>
 </section>
 
@@ -204,8 +203,6 @@ small,.muted{color:#687581}
 
 <label>Alto o largo (metros)</label>
 <input id="systemHeight" type="number" step="0.01" min="0">
-<label>Profundidad (metros, para clósets y muebles)</label>
-<input id="systemDepth" type="number" step="0.01" min="0" placeholder="Opcional">
 
 <label>Separación entre postes</label>
 <select id="systemSpacing">
@@ -299,16 +296,15 @@ small,.muted{color:#687581}
 </div>
 </section>
 
-<section id="designer2d" class="hidden"><button onclick="show('workspace')">Volver</button><h2>Diseñador 2D</h2><div class="panel"><input id="d2Name" placeholder="Nombre"><input id="d2Width" type="number" placeholder="Ancho m"><input id="d2Height" type="number" placeholder="Alto m"><button onclick="add2DElement()">Agregar</button><div id="d2List"></div></div></section><section id="preview3d" class="hidden"><button onclick="show('workspace')">Volver</button><h2>Vista 3D</h2><div class="panel" id="preview3dContent"></div></section><section id="calculator" class="hidden"><button onclick="show('workspace')">Volver</button><h2>Calculadora</h2><div class="panel" id="calcResults"></div></section><section id="budget" class="hidden"><button onclick="show('workspace')">Volver</button><h2>Presupuesto</h2><div class="panel" id="budgetResults"></div><button onclick="printBudget()">Imprimir / PDF</button><button onclick="shareBudget()">WhatsApp</button></div></section><section id="materials" class="hidden">
-<button class="back" onclick="show('home')">← Inicio</button><div class="panel"><h2>Catálogo de materiales</h2>
-<label>Nombre</label><input id="matName"><label>Unidad</label><input id="matUnit" placeholder="pieza, bolsa, saco">
-<label>Precio MXN</label><input id="matPrice" type="number" min="0" step="0.01">
-<button onclick="saveMaterialForm()">Guardar material</button><div id="materialList"></div></div></section>
-<section id="business" class="hidden"><button class="back" onclick="show('home')">← Inicio</button>
-<div class="panel"><h2>Datos del negocio</h2><label>Nombre comercial</label><input id="bizName">
-<label>Teléfono</label><input id="bizPhone"><label>Dirección</label><input id="bizAddress">
-<label>Correo</label><input id="bizEmail"><label>Condiciones</label><textarea id="bizTerms" rows="3" style="width:100%"></textarea>
-<button onclick="saveBusiness()">Guardar datos</button></div></section>
+<section id="designer2d" class="hidden"><button onclick="show('workspace')">Volver</button><h2>Diseñador 2D</h2><div class="panel"><input id="d2Name" placeholder="Nombre"><input id="d2Width" type="number" placeholder="Ancho m"><input id="d2Height" type="number" placeholder="Alto m"><button onclick="add2DElement()">Agregar</button><div id="d2List"></div></div></section><section id="preview3d" class="hidden"><button onclick="show('workspace')">Volver</button><h2>Vista 3D</h2><div class="panel" id="preview3dContent"></div></section><section id="calculator" class="hidden"><button onclick="show('workspace')">Volver</button><h2>Calculadora</h2><div class="panel" id="calcResults"></div></section><section id="budget" class="hidden"><button onclick="show('workspace')">Volver</button><h2>Presupuesto</h2><div class="panel" id="budgetResults"></div><button onclick="printBudget()">Imprimir / PDF</button><button onclick="shareBudget()">WhatsApp</button></div></section><section id="settings" class="hidden">
+<button class="back" onclick="show('home')">← Inicio</button>
+<div class="panel">
+<h3>Configuración</h3>
+<p>Catálogo de materiales y precios</p>
+<p>Datos del negocio y logotipo</p>
+<p>Parámetros de cálculo</p>
+</div>
+</section>
 
 </main>
   
@@ -429,7 +425,6 @@ function openSystems() {
   document.getElementById('systemType').value = s.type || 'muro_divisor';
   document.getElementById('systemWidth').value = s.width || '';
   document.getElementById('systemHeight').value = s.height || '';
-  document.getElementById('systemDepth').value = s.depth || '';
   document.getElementById('systemSpacing').value = s.spacing || '0.41';
   document.getElementById('systemCustomSpacing').value = s.customSpacing || '0.41';
   document.getElementById('systemLayers').value = s.layers || '1';
@@ -476,7 +471,6 @@ function saveSystem() {
     type: document.getElementById('systemType').value,
     width,
     height,
-    depth: Number(document.getElementById('systemDepth').value)||0,
     spacing: spacingValue,
     customSpacing,
     layers: Number(document.getElementById('systemLayers').value),
@@ -1263,157 +1257,6 @@ window.addEventListener('resize', () => {
     resizeCanvas();
   }
 });
-
-
-/* CATÁLOGO EDITABLE Y DATOS DEL NEGOCIO */
-const MAT_KEY='tp_materiales_v1',BIZ_KEY='tp_negocio_v1';
-const MAT_DEFAULT=[
-{id:'placa',name:'Placa de yeso 1/2"',unit:'pieza',price:218},
-{id:'poste',name:'Poste 4.10',unit:'pieza 3.05 m',price:75},
-{id:'canal',name:'Canal 4.10',unit:'pieza 3.05 m',price:60},
-{id:'pija_metal',name:'Pija metal-metal',unit:'bolsa 100 pzas',price:39},
-{id:'pija_yeso',name:'Pija yeso-metal',unit:'bolsa 100 pzas',price:30},
-{id:'redimix75',name:'Redimix 7.5 kg',unit:'saco',price:152},
-{id:'redimix22',name:'Redimix 22 kg',unit:'saco',price:457},
-{id:'cinta',name:'Cinta para juntas',unit:'rollo',price:90}
-];
-function readStore(k,d){try{const x=JSON.parse(localStorage.getItem(k)||'null');return x===null?d:x;}catch(e){return d;}}
-let materials=readStore(MAT_KEY,MAT_DEFAULT.map(x=>({...x})));
-if(!Array.isArray(materials))materials=MAT_DEFAULT.map(x=>({...x}));
-let editingMat=null;
-function openMaterials(){renderMaterials();show('materials');}
-function renderMaterials(){
- const el=document.getElementById('materialList');el.innerHTML='';
- materials.forEach(m=>{
-  const row=document.createElement('div');row.className='project';
-  const p=document.createElement('p');p.textContent=m.name+' · '+m.unit+' · 
-</body>
-</html>
-+Number(m.price).toFixed(2);
-  const e=document.createElement('button');e.textContent='Editar';e.onclick=()=>{editingMat=m.id;document.getElementById('matName').value=m.name;document.getElementById('matUnit').value=m.unit;document.getElementById('matPrice').value=m.price;};
-  const d=document.createElement('button');d.className='secondary';d.textContent='Eliminar';d.onclick=()=>{if(confirm('¿Eliminar material?')){materials=materials.filter(x=>x.id!==m.id);localStorage.setItem(MAT_KEY,JSON.stringify(materials));renderMaterials();}};
-  row.append(p,e,d);el.appendChild(row);
- });
-}
-function saveMaterialForm(){
- const name=document.getElementById('matName').value.trim(),unit=document.getElementById('matUnit').value.trim(),price=Number(document.getElementById('matPrice').value);
- if(!name||!unit||!Number.isFinite(price)||price<0){alert('Completa nombre, unidad y precio válido.');return;}
- if(editingMat){const m=materials.find(x=>x.id===editingMat);if(m)Object.assign(m,{name,unit,price});editingMat=null;}
- else materials.push({id:'mat_'+Date.now(),name,unit,price});
- localStorage.setItem(MAT_KEY,JSON.stringify(materials));
- ['matName','matUnit','matPrice'].forEach(id=>document.getElementById(id).value='');renderMaterials();
-}
-function mat(id){return materials.find(x=>x.id===id)||{name:id,unit:'pieza',price:0};}
-function openBusiness(){
- const b=readStore(BIZ_KEY,{});
- ['bizName','bizPhone','bizAddress','bizEmail','bizTerms'].forEach((id,i)=>document.getElementById(id).value=[b.name,b.phone,b.address,b.email,b.terms][i]||'');
- show('business');
-}
-function saveBusiness(){
- const b={name:document.getElementById('bizName').value.trim(),phone:document.getElementById('bizPhone').value.trim(),address:document.getElementById('bizAddress').value.trim(),email:document.getElementById('bizEmail').value.trim(),terms:document.getElementById('bizTerms').value.trim()};
- localStorage.setItem(BIZ_KEY,JSON.stringify(b));alert('Datos del negocio guardados.');
-}
-
-
-/* DESPIECE PRELIMINAR Y PRESUPUESTO */
-function getCalc(){
- const p=projects.find(x=>x.id===activeId);if(!p)return null;
- const s=p.system||{},type=s.type||'',w=Number(s.width)||0,ht=Number(s.height)||0;
- const wallTypes=['muro_divisor','muro_doble_estructura','forro_muro','lambrin','muro_curvo','muro_inclinado','muro_acustico','muro_termico','muro_humedad','muro_fuego'];
- const ceilingTypes=['plafon','plafon_suspendido','plafon_directo','plafon_reticular','plafon_desmontable','plafon_inclinado','plafon_niveles','plafon_decorativo'];
- const furnitureTypes=['closet','cajonera','librero_repisas','centro_entretenimiento'];
- const waste=Math.max(0,Math.min(30,Number(s.waste??10)))/100;
- const spacing=s.spacing==='custom'?Number(s.customSpacing)||.41:Number(s.spacing)||.41;
- let wallArea=0,ceilingArea=0,manualArea=0;
- if(w>0&&ht>0){
-  if(wallTypes.includes(type))wallArea=w*ht*((type==='muro_divisor'||type==='muro_doble_estructura')?(Number(s.faces)||2):1)*(Number(s.layers)||1);
-  else if(ceilingTypes.includes(type))ceilingArea=w*ht*(Number(s.layers)||1);
-  else if(furnitureTypes.includes(type))manualArea=w*ht;
-  else if(type)manualArea=w*ht;
- }
- (p.rooms||[]).forEach(r=>(r.surfaces||[]).forEach(v=>{
-  if(v.type==='muro')wallArea+=Number(v.area)||0;
-  if(v.type==='techo')ceilingArea+=Number(v.area)||0;
- }));
- (p.elements2d||[]).forEach(v=>manualArea+=(Number(v.width)||0)*(Number(v.height)||0));
- const area=wallArea+ceilingArea+manualArea;
- const sheetArea=(wallArea+ceilingArea+manualArea)*(1+waste);
- const sheets=Math.ceil(sheetArea/2.9768);
- const wallCount=wallTypes.includes(type)&&w>0&&ht>0?Math.ceil(w/spacing)+1:0;
- const posts=Math.ceil(wallCount*(ht>0?Math.ceil(ht/3.05):1)*(type==='muro_doble_estructura'?2:1)*(1+waste));
- const channelMeters=wallTypes.includes(type)?2*w:0;
- const channels=Math.ceil(channelMeters*(1+waste)/3.05);
- const screwGypsum=Math.ceil(sheets*30/100);
- const screwMetal=Math.ceil((posts+channels)*8/100);
- const tape=Math.ceil((wallArea+ceilingArea)*(1+waste)/75);
- const redimix=Math.ceil((wallArea+ceilingArea)*(1+waste)*.35/7.5);
- const items=[];
- function add(id,qty){if(qty>0){const m=mat(id);items.push({name:m.name,unit:m.unit,qty,price:Number(m.price)||0,total:qty*(Number(m.price)||0)});}}
- add('placa',sheets);add('poste',posts);add('canal',channels);add('pija_yeso',screwGypsum);add('pija_metal',screwMetal);add('cinta',tape);add('redimix75',redimix);
- const total=items.reduce((a,x)=>a+x.total,0);
- return {area,wallArea,ceilingArea,manualArea,sheets,posts,channels,waste:waste*100,spacing,items,total,manualOnly:manualArea>0&&!wallArea&&!ceilingArea,systemName:document.getElementById('systemType').selectedOptions[0].textContent};
-}
-function openCalculator(){
- const e=getCalc();if(!e)return;
- calcResults.innerHTML='<h3>Resumen de cálculo</h3><p>Área total: <b>'+e.area.toFixed(2)+' m²</b></p><p>Placas estimadas: <b>'+e.sheets+'</b></p><p>Postes de 3.05 m: <b>'+e.posts+'</b></p><p>Canales de 3.05 m: <b>'+e.channels+'</b></p><p>Desperdicio: '+e.waste.toFixed(0)+'%</p><p class="muted">Las cantidades son preliminares. Se deben ajustar por vanos, refuerzos, empalmes, alturas, especificación de placa y manual del fabricante. Elementos decorativos y muebles requieren despiece propio.</p>';
- show('calculator');
-}
-function openBudget(){
- const e=getCalc(),p=projects.find(x=>x.id===activeId);if(!e||!p)return;
- const b=readStore(BIZ_KEY,{});
- let html='<h2>'+escapeBudget(b.name||'Presupuesto de materiales')+'</h2>';
- if(b.address)html+='<p>'+escapeBudget(b.address)+'</p>';if(b.phone)html+='<p>Tel. '+escapeBudget(b.phone)+'</p>';if(b.email)html+='<p>'+escapeBudget(b.email)+'</p>';
- html+='<hr><h3>'+escapeBudget(p.name)+'</h3><p>Cliente: '+escapeBudget(p.client||'')+'</p><p>Dirección: '+escapeBudget(p.address||'')+'</p><p>Teléfono: '+escapeBudget(p.phone||'')+'</p><p>Sistema: '+escapeBudget(e.systemName)+'</p><p>Área: '+e.area.toFixed(2)+' m²</p>';
- html+='<table style="width:100%;border-collapse:collapse"><tr><th>Material</th><th>Cant.</th><th>Precio</th><th>Importe</th></tr>';
- e.items.forEach(x=>html+='<tr><td>'+escapeBudget(x.name)+'</td><td>'+x.qty+' '+escapeBudget(x.unit)+'</td><td>
-</body>
-</html>
-+x.price.toFixed(2)+'</td><td>
-</body>
-</html>
-+x.total.toFixed(2)+'</td></tr>');
- html+='</table><h3>Total estimado: 
-</body>
-</html>
-+e.total.toFixed(2)+' MXN</h3>';
- if(e.manualOnly)html+='<p><b>Nota:</b> este tipo de elemento no tiene despiece automático completo; el área de placa es orientativa.</p>';
- if(b.terms)html+='<p><b>Condiciones:</b> '+escapeBudget(b.terms)+'</p>';
- html+='<p class="muted">No incluye mano de obra, flete, impuestos ni conceptos no capturados. Verificar en obra antes de comprar.</p>';
- budgetResults.innerHTML=html;show('budget');
-}
-function escapeBudget(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function shareBudget(){
- const e=getCalc(),p=projects.find(x=>x.id===activeId);if(!e||!p)return;
- const msg='Presupuesto '+p.name+'\nCliente: '+(p.client||'')+'\nÁrea: '+e.area.toFixed(2)+' m²\nMateriales estimados: 
-</body>
-</html>
-+e.total.toFixed(2)+' MXN';
- location.href='https://wa.me/?text='+encodeURIComponent(msg);
-}
-
-
-/* VISTA 3D ESQUEMÁTICA DEL SISTEMA */
-function open3D(){
- const p=projects.find(x=>x.id===activeId);if(!p)return;
- const s=p.system||{},w=Math.max(.2,Number(s.width)||2.4),hgt=Math.max(.2,Number(s.height)||2.4),dep=Math.max(.1,Number(s.depth)||.3);
- const ceiling=String(s.type||'').startsWith('plafon');
- const furniture=['closet','cajonera','librero_repisas','centro_entretenimiento'].includes(s.type);
- const x=55,y=188,fw=Math.min(190,w*65),fh=Math.min(140,hgt*55),dx=Math.min(55,dep*65),dy=Math.min(30,dep*35);
- let svg='<svg viewBox="0 0 340 250" style="width:100%;background:#f5f8fa;border-radius:10px" role="img">';
- svg+='<polygon points="'+x+','+y+' '+(x+dx)+','+(y-dy)+' '+(x+fw+dx)+','+(y-dy)+' '+(x+fw)+','+y+'" fill="#d9e3e8" stroke="#334"/>';
- if(ceiling){
-  svg+='<polygon points="'+x+','+(y-fh)+' '+(x+fw)+','+(y-fh)+' '+(x+fw+dx)+','+(y-fh-dy)+' '+(x+dx)+','+(y-fh-dy)+'" fill="#e9f0f3" stroke="#334"/>';
-  for(let k=1;k<5;k++){const px=x+fw*k/5;svg+='<line x1="'+px+'" y1="'+(y-fh)+'" x2="'+(px+dx)+'" y2="'+(y-fh-dy)+'" stroke="#d39a32" stroke-width="2"/>';}
- }else{
-  svg+='<polygon points="'+x+','+y+' '+(x+fw)+','+y+' '+(x+fw)+','+(y-fh)+' '+x+','+(y-fh)+'" fill="#edf2f4" stroke="#334"/>';
-  svg+='<polygon points="'+(x+fw)+','+y+' '+(x+fw+dx)+','+(y-dy)+' '+(x+fw+dx)+','+(y-fh-dy)+' '+(x+fw)+','+(y-fh)+'" fill="#cbd9df" stroke="#334"/>';
-  if(furniture){for(let k=1;k<5;k++){const yy=y-fh*k/5;svg+='<line x1="'+x+'" y1="'+yy+'" x2="'+(x+fw)+'" y2="'+yy+'" stroke="#176b87" stroke-width="2"/>';}svg+='<line x1="'+(x+fw/2)+'" y1="'+y+'" x2="'+(x+fw/2)+'" y2="'+(y-fh)+'" stroke="#176b87" stroke-width="2"/>';}
-  else {const n=Math.min(15,Math.max(2,Math.ceil(w/(Number(s.spacing)||.41))+1));for(let k=0;k<n;k++){const px=x+fw*k/(n-1);svg+='<line x1="'+px+'" y1="'+y+'" x2="'+px+'" y2="'+(y-fh)+'" stroke="#d39a32" stroke-width="2"/>';}}
- }
- svg+='<text x="'+(x+fw/2)+'" y="218" text-anchor="middle" font-size="12">'+w.toFixed(2)+' m ancho</text><text x="8" y="'+(y-fh/2)+'" font-size="11">'+hgt.toFixed(2)+' m</text><text x="12" y="18" font-size="12">'+String(document.getElementById('systemType').selectedOptions[0].textContent)+'</text></svg>';
- preview3dContent.innerHTML=svg+'<p>Dimensiones: '+w.toFixed(2)+' × '+hgt.toFixed(2)+' m'+(furniture?' × '+dep.toFixed(2)+' m de profundidad':'')+'.</p><p class="muted">Modelo esquemático para visualizar volumen y distribución. No sustituye planos de taller, anclajes ni cálculo estructural.</p>';
- show('preview3d');
-}
 
 </script>
 </body>
