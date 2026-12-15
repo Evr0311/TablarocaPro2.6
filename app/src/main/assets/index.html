@@ -1260,6 +1260,56 @@ window.addEventListener('resize', () => {
   }
 });
 
+
+/* CATÁLOGO EDITABLE Y DATOS DEL NEGOCIO */
+const MAT_KEY='tp_materiales_v1',BIZ_KEY='tp_negocio_v1';
+const MAT_DEFAULT=[
+{id:'placa',name:'Placa de yeso 1/2"',unit:'pieza',price:218},
+{id:'poste',name:'Poste 4.10',unit:'pieza 3.05 m',price:75},
+{id:'canal',name:'Canal 4.10',unit:'pieza 3.05 m',price:60},
+{id:'pija_metal',name:'Pija metal-metal',unit:'bolsa 100 pzas',price:39},
+{id:'pija_yeso',name:'Pija yeso-metal',unit:'bolsa 100 pzas',price:30},
+{id:'redimix75',name:'Redimix 7.5 kg',unit:'saco',price:152},
+{id:'redimix22',name:'Redimix 22 kg',unit:'saco',price:457},
+{id:'cinta',name:'Cinta para juntas',unit:'rollo',price:90}
+];
+function readStore(k,d){try{const x=JSON.parse(localStorage.getItem(k)||'null');return x===null?d:x;}catch(e){return d;}}
+let materials=readStore(MAT_KEY,MAT_DEFAULT.map(x=>({...x})));
+if(!Array.isArray(materials))materials=MAT_DEFAULT.map(x=>({...x}));
+let editingMat=null;
+function openMaterials(){renderMaterials();show('materials');}
+function renderMaterials(){
+ const el=document.getElementById('materialList');el.innerHTML='';
+ materials.forEach(m=>{
+  const row=document.createElement('div');row.className='project';
+  const p=document.createElement('p');p.textContent=m.name+' · '+m.unit+' · 
+</body>
+</html>
++Number(m.price).toFixed(2);
+  const e=document.createElement('button');e.textContent='Editar';e.onclick=()=>{editingMat=m.id;document.getElementById('matName').value=m.name;document.getElementById('matUnit').value=m.unit;document.getElementById('matPrice').value=m.price;};
+  const d=document.createElement('button');d.className='secondary';d.textContent='Eliminar';d.onclick=()=>{if(confirm('¿Eliminar material?')){materials=materials.filter(x=>x.id!==m.id);localStorage.setItem(MAT_KEY,JSON.stringify(materials));renderMaterials();}};
+  row.append(p,e,d);el.appendChild(row);
+ });
+}
+function saveMaterialForm(){
+ const name=document.getElementById('matName').value.trim(),unit=document.getElementById('matUnit').value.trim(),price=Number(document.getElementById('matPrice').value);
+ if(!name||!unit||!Number.isFinite(price)||price<0){alert('Completa nombre, unidad y precio válido.');return;}
+ if(editingMat){const m=materials.find(x=>x.id===editingMat);if(m)Object.assign(m,{name,unit,price});editingMat=null;}
+ else materials.push({id:'mat_'+Date.now(),name,unit,price});
+ localStorage.setItem(MAT_KEY,JSON.stringify(materials));
+ ['matName','matUnit','matPrice'].forEach(id=>document.getElementById(id).value='');renderMaterials();
+}
+function mat(id){return materials.find(x=>x.id===id)||{name:id,unit:'pieza',price:0};}
+function openBusiness(){
+ const b=readStore(BIZ_KEY,{});
+ ['bizName','bizPhone','bizAddress','bizEmail','bizTerms'].forEach((id,i)=>document.getElementById(id).value=[b.name,b.phone,b.address,b.email,b.terms][i]||'');
+ show('business');
+}
+function saveBusiness(){
+ const b={name:document.getElementById('bizName').value.trim(),phone:document.getElementById('bizPhone').value.trim(),address:document.getElementById('bizAddress').value.trim(),email:document.getElementById('bizEmail').value.trim(),terms:document.getElementById('bizTerms').value.trim()};
+ localStorage.setItem(BIZ_KEY,JSON.stringify(b));alert('Datos del negocio guardados.');
+}
+
 </script>
 </body>
 </html>
