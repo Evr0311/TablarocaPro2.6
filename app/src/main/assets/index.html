@@ -200,7 +200,21 @@ small,.muted{color:#687581}
 <button class="secondary" onclick="calibrate()">Calibrar escala</button>
 
 <button class="secondary" onclick="undo()">Deshacer último trazo</button>
+<div class="zoom-controls">
+  <button type="button" onclick="zoomImage(1.25)">＋ Zoom</button>
+  <button type="button" onclick="zoomImage(0.8)">－ Zoom</button>
+  <button type="button" onclick="resetZoom()">Restablecer zoom</button>
+</div>
 
+<h3>Edición de línea seleccionada</h3>
+
+<label>Medida real (metros)</label>
+<input id="editLineMeasure" type="number" step="0.01" min="0" placeholder="Ej. 2.40">
+
+<button type="button" onclick="applyLineMeasure()">Aplicar medida</button>
+<button type="button" onclick="deleteSelectedLine()">Eliminar línea seleccionada</button>
+
+<p id="editHint">Selecciona una línea para modificarla.</p>
 <h3>Elementos dibujados</h3>
 <div id="lineList" class="muted">Sin trazos.</div>
 
