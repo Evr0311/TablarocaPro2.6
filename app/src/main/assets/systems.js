@@ -76,3 +76,15 @@ function open3D(){
  preview3dContent.innerHTML='<p>'+esc(document.getElementById('systemType').selectedOptions[0]?.textContent||t)+'</p><svg viewBox="0 0 320 230" style="width:100%;background:#f4f7f9;border-radius:10px"><polygon points="45,45 265,45 290,25 70,25" fill="#d9e3e8" stroke="#456"/><rect x="45" y="45" width="220" height="130" fill="#fff" fill-opacity=".35" stroke="#456"/>'+lines+'<text x="130" y="205" font-size="12">'+w.toFixed(2)+' m</text><text x="5" y="110" font-size="12">'+h.toFixed(2)+' m</text><text x="85" y="222" font-size="10" fill="#687581">Esquema estructural orientativo</text></svg><p class="muted">Vista esquemática de modulación; no es plano de fabricación ni sustituye el despiece de obra.</p>';
  show('preview3d');
 }
+
+(function(){
+ const h=document.getElementById('systemHeight');
+ if(h&&!document.getElementById('systemDepth')){
+  const label=document.createElement('label');label.textContent='Profundidad (metros, muebles)';
+  const input=document.createElement('input');input.id='systemDepth';input.type='number';input.min='0';input.step='.01';input.placeholder='Ej. 0.55';
+  h.insertAdjacentElement('afterend',label);label.insertAdjacentElement('afterend',input);
+ }
+ const oldOpen=window.openSystems,oldSave=window.saveSystem;
+ window.openSystems=function(){oldOpen();const p=projects.find(x=>x.id===activeId);document.getElementById('systemDepth').value=p?.system?.depth||''};
+ window.saveSystem=function(){const depth=Number(document.getElementById('systemDepth').value)||0;oldSave();const p=projects.find(x=>x.id===activeId);if(p&&p.system){p.system.depth=depth;saveProjects()}};
+})();
