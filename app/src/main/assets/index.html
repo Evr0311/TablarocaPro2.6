@@ -1310,6 +1310,83 @@ function saveBusiness(){
  localStorage.setItem(BIZ_KEY,JSON.stringify(b));alert('Datos del negocio guardados.');
 }
 
+
+/* DESPIECE PRELIMINAR Y PRESUPUESTO */
+function getCalc(){
+ const p=projects.find(x=>x.id===activeId);if(!p)return null;
+ const s=p.system||{},type=s.type||'',w=Number(s.width)||0,ht=Number(s.height)||0;
+ const wallTypes=['muro_divisor','muro_doble_estructura','forro_muro','lambrin','muro_curvo','muro_inclinado','muro_acustico','muro_termico','muro_humedad','muro_fuego'];
+ const ceilingTypes=['plafon','plafon_suspendido','plafon_directo','plafon_reticular','plafon_desmontable','plafon_inclinado','plafon_niveles','plafon_decorativo'];
+ const furnitureTypes=['closet','cajonera','librero_repisas','centro_entretenimiento'];
+ const waste=Math.max(0,Math.min(30,Number(s.waste??10)))/100;
+ const spacing=s.spacing==='custom'?Number(s.customSpacing)||.41:Number(s.spacing)||.41;
+ let wallArea=0,ceilingArea=0,manualArea=0;
+ if(w>0&&ht>0){
+  if(wallTypes.includes(type))wallArea=w*ht*((type==='muro_divisor'||type==='muro_doble_estructura')?(Number(s.faces)||2):1)*(Number(s.layers)||1);
+  else if(ceilingTypes.includes(type))ceilingArea=w*ht*(Number(s.layers)||1);
+  else if(furnitureTypes.includes(type))manualArea=w*ht;
+  else if(type)manualArea=w*ht;
+ }
+ (p.rooms||[]).forEach(r=>(r.surfaces||[]).forEach(v=>{
+  if(v.type==='muro')wallArea+=Number(v.area)||0;
+  if(v.type==='techo')ceilingArea+=Number(v.area)||0;
+ }));
+ (p.elements2d||[]).forEach(v=>manualArea+=(Number(v.width)||0)*(Number(v.height)||0));
+ const area=wallArea+ceilingArea+manualArea;
+ const sheetArea=(wallArea+ceilingArea+manualArea)*(1+waste);
+ const sheets=Math.ceil(sheetArea/2.9768);
+ const wallCount=wallTypes.includes(type)&&w>0&&ht>0?Math.ceil(w/spacing)+1:0;
+ const posts=Math.ceil(wallCount*(ht>0?Math.ceil(ht/3.05):1)*(type==='muro_doble_estructura'?2:1)*(1+waste));
+ const channelMeters=wallTypes.includes(type)?2*w:0;
+ const channels=Math.ceil(channelMeters*(1+waste)/3.05);
+ const screwGypsum=Math.ceil(sheets*30/100);
+ const screwMetal=Math.ceil((posts+channels)*8/100);
+ const tape=Math.ceil((wallArea+ceilingArea)*(1+waste)/75);
+ const redimix=Math.ceil((wallArea+ceilingArea)*(1+waste)*.35/7.5);
+ const items=[];
+ function add(id,qty){if(qty>0){const m=mat(id);items.push({name:m.name,unit:m.unit,qty,price:Number(m.price)||0,total:qty*(Number(m.price)||0)});}}
+ add('placa',sheets);add('poste',posts);add('canal',channels);add('pija_yeso',screwGypsum);add('pija_metal',screwMetal);add('cinta',tape);add('redimix75',redimix);
+ const total=items.reduce((a,x)=>a+x.total,0);
+ return {area,wallArea,ceilingArea,manualArea,sheets,posts,channels,waste:waste*100,spacing,items,total,manualOnly:manualArea>0&&!wallArea&&!ceilingArea,systemName:document.getElementById('systemType').selectedOptions[0].textContent};
+}
+function openCalculator(){
+ const e=getCalc();if(!e)return;
+ calcResults.innerHTML='<h3>Resumen de cálculo</h3><p>Área total: <b>'+e.area.toFixed(2)+' m²</b></p><p>Placas estimadas: <b>'+e.sheets+'</b></p><p>Postes de 3.05 m: <b>'+e.posts+'</b></p><p>Canales de 3.05 m: <b>'+e.channels+'</b></p><p>Desperdicio: '+e.waste.toFixed(0)+'%</p><p class="muted">Las cantidades son preliminares. Se deben ajustar por vanos, refuerzos, empalmes, alturas, especificación de placa y manual del fabricante. Elementos decorativos y muebles requieren despiece propio.</p>';
+ show('calculator');
+}
+function openBudget(){
+ const e=getCalc(),p=projects.find(x=>x.id===activeId);if(!e||!p)return;
+ const b=readStore(BIZ_KEY,{});
+ let html='<h2>'+escapeBudget(b.name||'Presupuesto de materiales')+'</h2>';
+ if(b.address)html+='<p>'+escapeBudget(b.address)+'</p>';if(b.phone)html+='<p>Tel. '+escapeBudget(b.phone)+'</p>';if(b.email)html+='<p>'+escapeBudget(b.email)+'</p>';
+ html+='<hr><h3>'+escapeBudget(p.name)+'</h3><p>Cliente: '+escapeBudget(p.client||'')+'</p><p>Dirección: '+escapeBudget(p.address||'')+'</p><p>Teléfono: '+escapeBudget(p.phone||'')+'</p><p>Sistema: '+escapeBudget(e.systemName)+'</p><p>Área: '+e.area.toFixed(2)+' m²</p>';
+ html+='<table style="width:100%;border-collapse:collapse"><tr><th>Material</th><th>Cant.</th><th>Precio</th><th>Importe</th></tr>';
+ e.items.forEach(x=>html+='<tr><td>'+escapeBudget(x.name)+'</td><td>'+x.qty+' '+escapeBudget(x.unit)+'</td><td>
+</body>
+</html>
++x.price.toFixed(2)+'</td><td>
+</body>
+</html>
++x.total.toFixed(2)+'</td></tr>');
+ html+='</table><h3>Total estimado: 
+</body>
+</html>
++e.total.toFixed(2)+' MXN</h3>';
+ if(e.manualOnly)html+='<p><b>Nota:</b> este tipo de elemento no tiene despiece automático completo; el área de placa es orientativa.</p>';
+ if(b.terms)html+='<p><b>Condiciones:</b> '+escapeBudget(b.terms)+'</p>';
+ html+='<p class="muted">No incluye mano de obra, flete, impuestos ni conceptos no capturados. Verificar en obra antes de comprar.</p>';
+ budgetResults.innerHTML=html;show('budget');
+}
+function escapeBudget(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function shareBudget(){
+ const e=getCalc(),p=projects.find(x=>x.id===activeId);if(!e||!p)return;
+ const msg='Presupuesto '+p.name+'\nCliente: '+(p.client||'')+'\nÁrea: '+e.area.toFixed(2)+' m²\nMateriales estimados: 
+</body>
+</html>
++e.total.toFixed(2)+' MXN';
+ location.href='https://wa.me/?text='+encodeURIComponent(msg);
+}
+
 </script>
 </body>
 </html>
