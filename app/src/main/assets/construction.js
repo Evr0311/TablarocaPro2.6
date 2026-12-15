@@ -1,7 +1,8 @@
 // Modelo de elementos constructivos independientes para geometrías asimétricas.
 (function(){
  const $=id=>document.getElementById(id);
- const state=()=>window.__tablarocaGetState?window.__tablarocaGetState():null;\n const getProject=()=>{const s=state();return s?.projects.find(p=>p.id===s.activeId)};
+ const state=()=>window.__tablarocaGetState?window.__tablarocaGetState():null;
+ const getProject=()=>{const s=state();return s?.projects.find(p=>p.id===s.activeId)};
  const escText=v=>String(v??'');
  function ensureUI(){
   const section=$('systems');
