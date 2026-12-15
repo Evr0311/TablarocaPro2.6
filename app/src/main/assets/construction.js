@@ -43,7 +43,12 @@
  function packLengths(cuts,profile,stock=3.05){
   const pieces=[];cuts.filter(x=>x.profile===profile).forEach(x=>{for(let i=0;i<x.qty;i++)pieces.push(x.length)});
   pieces.sort((a,b)=>b-a);const bars=[];
-  pieces.forEach(length=>{let bar=bars.find(x=>x.remaining+1e-9>=length);if(!bar){bar={remaining:stock,cuts:[]};bars.push(bar)}bar.cuts.push(length);bar.remaining-=length});
+  pieces.forEach(length=>{
+   if(length>stock+1e-9){bars.push({remaining:0,cuts:[length],oversized:true});return}
+   let bar=bars.find(x=>!x.oversized&&x.remaining+1e-9>=length);
+   if(!bar){bar={remaining:stock,cuts:[]};bars.push(bar)}
+   bar.cuts.push(length);bar.remaining=Math.max(0,bar.remaining-length);
+  });
   return bars;
  }
  function takeoff(p){
@@ -85,8 +90,36 @@
    remove.addEventListener('click',()=>{p.constructionElements.splice(i,1);state().saveProjects();render()});card.append(title,info,remove);list.appendChild(card);
   });
   const t=takeoff(p),out=$('ceTakeoff');if(!out)return;
-  const plan=(label,bars)=>'<p><b>'+label+' — plan de corte:</b> '+bars.map((bar,i)=>'P'+(i+1)+': '+bar.cuts.map(v=>v.toFixed(3)+' m').join(' + ')+' (sobrante '+bar.remaining.toFixed(3)+' m)').join(' | ')+'</p>';
-  out.innerHTML='<p>Postes: <b>'+t.postLm.toFixed(2)+' m</b> · '+t.postStock+' piezas comerciales de 3.05 m</p><p>Canales: <b>'+t.channelLm.toFixed(2)+' m</b> · '+t.channelStock+' piezas comerciales de 3.05 m</p>'+plan('Postes',t.postBars)+plan('Canales',t.channelBars)+ '<p>Placa: <b>'+t.boardArea.toFixed(2)+' m²</b> · '+t.sheets+' placas</p>'+t.cuts.map(x=>'<p>'+esc(x.element)+' — '+x.profile+': '+x.qty+' × '+x.length.toFixed(3)+' m ('+esc(x.reason)+')</p>').join('')+'<h4>Materiales y costo adicional</h4>'+t.rows.map(x=>'<p>'+esc(x.name)+': '+x.q+' '+esc(x.unit)+' · $'+x.total.toFixed(2)+'</p>').join('')+'<p><b>Subtotal adicional: $'+t.extraTotal.toFixed(2)+' MXN</b></p>';
+  const plan=(label,bars)=>'<p><b>'+label+' — plan de corte:</b> '+bars.map((bar,i)=>(bar.oversized?'<b style="color:#b45309">FUERA DE STOCK</b> ':'')+'P'+(i+1)+': '+bar.cuts.map(v=>v.toFixed(3)+' m').join(' + ')+(bar.oversized?' (supera 3.05 m; requiere solución especial)':' (sobrante '+bar.remaining.toFixed(3)+' m)')).join(' | ')+'</p>';
+  const depthNote=p.constructionElements.some(e=>num(e.depth)>0&&(e.frame||'panel')!=='repisa')?'<p class="muted">La profundidad está registrada, pero no genera cortes automáticos en paneles, marcos o refuerzos. Registra cada lateral, fondo y frente como elemento independiente. En repisas sí se usa para los soportes laterales.</p>':'';
+  out.innerHTML='<p>Postes: <b>'+t.postLm.toFixed(2)+' m</b> · '+t.postStock+' piezas comerciales de 3.05 m</p><p>Canales: <b>'+t.channelLm.toFixed(2)+' m</b> · '+t.channelStock+' piezas comerciales de 3.05 m</p>'+plan('Postes',t.postBars)+plan('Canales',t.channelBars)+ '<p>Placa: <b>'+t.boardArea.toFixed(2)+' m²</b> · '+t.sheets+' placas</p>'+t.cuts.map(x=>'<p>'+esc(x.element)+' — '+x.profile+': '+x.qty+' × '+x.length.toFixed(3)+' m ('+esc(x.reason)+')</p>').join('')+'<h4>Materiales y costo adicional</h4>'+t.rows.map(x=>'<p>'+esc(x.name)+': '+x.q+' '+esc(x.unit)+' · $'+x.total.toFixed(2)+'</p>').join('')+'<p><b>Subtotal adicional: 
+ }
+ function addElement(){
+  const p=getProject();if(!p){alert('No hay proyecto activo.');return}
+  const name=$('ceName').value.trim(),width=num($('ceWidth').value),height=num($('ceHeight').value),depth=num($('ceDepth').value),board=num($('ceBoard').value,.012);
+  if(!name){alert('Escribe el nombre del elemento.');return}
+  if(width<=0||height<=0||board<0){alert('Ingresa ancho y alto válidos y un espesor de placa no negativo.');return}
+  const faces={widthFaces:num($('ceWidthFaces').value),heightFaces:num($('ceHeightFaces').value),depthFaces:num($('ceDepthFaces').value)};
+  const el={id:Date.now().toString()+Math.random().toString(16).slice(2,6),name,type:$('ceType').value,condition:$('ceCondition').value,anchor:$('ceAnchor').value,frame:$('ceFrame').value,width,height,depth,board,spacing:num($('ceSpacing').value,.41),layers:num($('ceLayers').value,1),boardFaces:num($('ceBoardFaces').value,1),faces,createdAt:new Date().toISOString()};
+  p.constructionElements=Array.isArray(p.constructionElements)?p.constructionElements:[];p.constructionElements.push(el);state().saveProjects();$('ceName').value='';render();
+ }
+ window.getConstructionTakeoff=()=>takeoff(getProject());
+ const oldCalc=window.openCalculator;
+ if(typeof oldCalc==='function')window.openCalculator=function(){
+  oldCalc();const t=takeoff(getProject()),box=$('calcResults');if(!box)return;const base=typeof getCalc==='function'?getCalc():null;
+  const plan=(label,bars)=>'<p>'+label+': '+bars.map((bar,i)=>'P'+(i+1)+' ['+bar.cuts.map(v=>v.toFixed(3)+' m').join(' + ')+']').join(' · ')+'</p>';box.innerHTML+='<h3>Despiece de elementos independientes</h3><p>Postes: '+t.postStock+' piezas comerciales de 3.05 m ('+t.postLm.toFixed(2)+' m)</p><p>Canales: '+t.channelStock+' piezas comerciales de 3.05 m ('+t.channelLm.toFixed(2)+' m)</p>'+plan('Plan de corte postes',t.postBars)+plan('Plan de corte canales',t.channelBars)+ '<p>Placas: '+t.sheets+' ('+t.boardArea.toFixed(2)+' m²)</p>'+t.cuts.map(x=>'<p>'+esc(x.element)+' — '+x.profile+': '+x.qty+' × '+x.length.toFixed(3)+' m</p>').join('')+t.rows.map(x=>'<p>'+esc(x.name)+': '+x.q+' '+esc(x.unit)+' · $'+x.total.toFixed(2)+'</p>').join('')+'<p><b>Subtotal adicional: $'+t.extraTotal.toFixed(2)+' MXN</b></p><p><b>Total combinado estimado: $'+(num(base?.total)+t.extraTotal).toFixed(2)+' MXN</b></p><p class="muted">El despiece se suma como adicional. No registres el mismo elemento también en el cálculo general.</p>';
+ };
+ const oldBudget=window.openBudget;
+ if(typeof oldBudget==='function')window.openBudget=function(){
+  oldBudget();const t=takeoff(getProject()),box=$('budgetResults');if(!box)return;const base=typeof getCalc==='function'?getCalc():null;
+  const plan=(label,bars)=>'<p>'+label+': '+bars.map((bar,i)=>'P'+(i+1)+' ['+bar.cuts.map(v=>v.toFixed(3)+' m').join(' + ')+']').join(' · ')+'</p>';box.innerHTML+='<hr><h3>Despiece adicional de elementos</h3><p>Postes: '+t.postStock+' piezas comerciales de 3.05 m; canales: '+t.channelStock+' piezas comerciales de 3.05 m; placas: '+t.sheets+'.</p>'+plan('Plan de corte postes',t.postBars)+plan('Plan de corte canales',t.channelBars)+t.cuts.map(x=>'<p>'+esc(x.element)+' — '+x.profile+': '+x.qty+' × '+x.length.toFixed(3)+' m</p>').join('')+t.rows.map(x=>'<p>'+esc(x.name)+': '+x.q+' '+esc(x.unit)+' · $'+x.total.toFixed(2)+'</p>').join('')+'<p>Área de placa: '+t.boardArea.toFixed(2)+' m².</p><p><b>Subtotal adicional: $'+t.extraTotal.toFixed(2)+' MXN</b></p><p><b>Total combinado estimado: $'+(num(base?.total)+t.extraTotal).toFixed(2)+' MXN</b></p>';
+ };
+ const previousOpen=window.openSystems;
+ if(typeof previousOpen==='function')window.openSystems=function(){previousOpen();ensureUI();render()};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>ensureUI());else ensureUI();
+ window.addEventListener('pageshow',()=>{ensureUI();render()});
+})();
++t.extraTotal.toFixed(2)+' MXN</b></p>'+depthNote;
  }
  function addElement(){
   const p=getProject();if(!p){alert('No hay proyecto activo.');return}
