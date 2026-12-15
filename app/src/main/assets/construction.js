@@ -1,7 +1,7 @@
 // Modelo de elementos constructivos independientes para geometrías asimétricas.
 (function(){
  const $=id=>document.getElementById(id);
- const getProject=()=> (window.projects||[]).find(p=>p.id===window.activeId);
+ const state=()=>window.__tablarocaGetState?window.__tablarocaGetState():null;\n const getProject=()=>{const s=state();return s?.projects.find(p=>p.id===s.activeId)};
  const escText=v=>String(v??'');
  function ensureUI(){
   const section=$('systems');
@@ -59,7 +59,7 @@
    ].filter(x=>Number(x[1])>0).map(x=>x[0]+': '+Number(x[1]).toFixed(3)+' m → corte '+cut(Number(x[1]),Number(x[2])||0,b).toFixed(3)+' m');
    details.textContent='Condición: '+e.condition+' · Anclaje: '+e.anchor+'. '+dims.join(' | ');
    const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='Eliminar elemento';
-   remove.addEventListener('click',()=>{p.constructionElements.splice(i,1);saveProjects();render()});
+   remove.addEventListener('click',()=>{p.constructionElements.splice(i,1);state().saveProjects();render()});
    card.append(title,details,remove);list.appendChild(card);
   });
  }
@@ -71,7 +71,7 @@
   const faces={widthFaces:Number($('ceWidthFaces').value),heightFaces:Number($('ceHeightFaces').value),depthFaces:Number($('ceDepthFaces').value)};
   const el={id:Date.now().toString()+Math.random().toString(16).slice(2,6),name,type:$('ceType').value,condition:$('ceCondition').value,anchor:$('ceAnchor').value,width,height,depth,board,faces,createdAt:new Date().toISOString()};
   p.constructionElements=Array.isArray(p.constructionElements)?p.constructionElements:[];
-  p.constructionElements.push(el);saveProjects();$('ceName').value='';render();
+  p.constructionElements.push(el);state().saveProjects();$('ceName').value='';render();
  }
  const previousOpen=window.openSystems;
  if(typeof previousOpen==='function')window.openSystems=function(){previousOpen();ensureUI();render()};
