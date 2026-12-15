@@ -79,3 +79,5 @@
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{ensureUI()});else ensureUI();
  window.addEventListener('pageshow',()=>{ensureUI()});
 })();
+
+// Validación de sintaxis: versión corregida.
