@@ -204,6 +204,8 @@ small,.muted{color:#687581}
 
 <label>Alto o largo (metros)</label>
 <input id="systemHeight" type="number" step="0.01" min="0">
+<label>Profundidad (metros, para clósets y muebles)</label>
+<input id="systemDepth" type="number" step="0.01" min="0" placeholder="Opcional">
 
 <label>Separación entre postes</label>
 <select id="systemSpacing">
@@ -427,6 +429,7 @@ function openSystems() {
   document.getElementById('systemType').value = s.type || 'muro_divisor';
   document.getElementById('systemWidth').value = s.width || '';
   document.getElementById('systemHeight').value = s.height || '';
+  document.getElementById('systemDepth').value = s.depth || '';
   document.getElementById('systemSpacing').value = s.spacing || '0.41';
   document.getElementById('systemCustomSpacing').value = s.customSpacing || '0.41';
   document.getElementById('systemLayers').value = s.layers || '1';
@@ -473,6 +476,7 @@ function saveSystem() {
     type: document.getElementById('systemType').value,
     width,
     height,
+    depth: Number(document.getElementById('systemDepth').value)||0,
     spacing: spacingValue,
     customSpacing,
     layers: Number(document.getElementById('systemLayers').value),
@@ -1385,6 +1389,30 @@ function shareBudget(){
 </html>
 +e.total.toFixed(2)+' MXN';
  location.href='https://wa.me/?text='+encodeURIComponent(msg);
+}
+
+
+/* VISTA 3D ESQUEMÁTICA DEL SISTEMA */
+function open3D(){
+ const p=projects.find(x=>x.id===activeId);if(!p)return;
+ const s=p.system||{},w=Math.max(.2,Number(s.width)||2.4),hgt=Math.max(.2,Number(s.height)||2.4),dep=Math.max(.1,Number(s.depth)||.3);
+ const ceiling=String(s.type||'').startsWith('plafon');
+ const furniture=['closet','cajonera','librero_repisas','centro_entretenimiento'].includes(s.type);
+ const x=55,y=188,fw=Math.min(190,w*65),fh=Math.min(140,hgt*55),dx=Math.min(55,dep*65),dy=Math.min(30,dep*35);
+ let svg='<svg viewBox="0 0 340 250" style="width:100%;background:#f5f8fa;border-radius:10px" role="img">';
+ svg+='<polygon points="'+x+','+y+' '+(x+dx)+','+(y-dy)+' '+(x+fw+dx)+','+(y-dy)+' '+(x+fw)+','+y+'" fill="#d9e3e8" stroke="#334"/>';
+ if(ceiling){
+  svg+='<polygon points="'+x+','+(y-fh)+' '+(x+fw)+','+(y-fh)+' '+(x+fw+dx)+','+(y-fh-dy)+' '+(x+dx)+','+(y-fh-dy)+'" fill="#e9f0f3" stroke="#334"/>';
+  for(let k=1;k<5;k++){const px=x+fw*k/5;svg+='<line x1="'+px+'" y1="'+(y-fh)+'" x2="'+(px+dx)+'" y2="'+(y-fh-dy)+'" stroke="#d39a32" stroke-width="2"/>';}
+ }else{
+  svg+='<polygon points="'+x+','+y+' '+(x+fw)+','+y+' '+(x+fw)+','+(y-fh)+' '+x+','+(y-fh)+'" fill="#edf2f4" stroke="#334"/>';
+  svg+='<polygon points="'+(x+fw)+','+y+' '+(x+fw+dx)+','+(y-dy)+' '+(x+fw+dx)+','+(y-fh-dy)+' '+(x+fw)+','+(y-fh)+'" fill="#cbd9df" stroke="#334"/>';
+  if(furniture){for(let k=1;k<5;k++){const yy=y-fh*k/5;svg+='<line x1="'+x+'" y1="'+yy+'" x2="'+(x+fw)+'" y2="'+yy+'" stroke="#176b87" stroke-width="2"/>';}svg+='<line x1="'+(x+fw/2)+'" y1="'+y+'" x2="'+(x+fw/2)+'" y2="'+(y-fh)+'" stroke="#176b87" stroke-width="2"/>';}
+  else {const n=Math.min(15,Math.max(2,Math.ceil(w/(Number(s.spacing)||.41))+1));for(let k=0;k<n;k++){const px=x+fw*k/(n-1);svg+='<line x1="'+px+'" y1="'+y+'" x2="'+px+'" y2="'+(y-fh)+'" stroke="#d39a32" stroke-width="2"/>';}}
+ }
+ svg+='<text x="'+(x+fw/2)+'" y="218" text-anchor="middle" font-size="12">'+w.toFixed(2)+' m ancho</text><text x="8" y="'+(y-fh/2)+'" font-size="11">'+hgt.toFixed(2)+' m</text><text x="12" y="18" font-size="12">'+String(document.getElementById('systemType').selectedOptions[0].textContent)+'</text></svg>';
+ preview3dContent.innerHTML=svg+'<p>Dimensiones: '+w.toFixed(2)+' × '+hgt.toFixed(2)+' m'+(furniture?' × '+dep.toFixed(2)+' m de profundidad':'')+'.</p><p class="muted">Modelo esquemático para visualizar volumen y distribución. No sustituye planos de taller, anclajes ni cálculo estructural.</p>';
+ show('preview3d');
 }
 
 </script>
