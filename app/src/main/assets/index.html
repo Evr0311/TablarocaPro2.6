@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Tablaroca Pro</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f1f4f6;color:#17212b;font:16px system-ui}
@@ -22,14 +23,19 @@ label{display:block;margin:12px 0 5px;font-weight:600;font-size:14px}
 small,.muted{color:#687581}
 #canvas{width:100%;height:55vh;display:block;background:#e5eaee;touch-action:none}
 .canvasbox{overflow:hidden;border-radius:10px;background:#e5eaee;margin-top:12px}
+.zoom-controls{display:flex;gap:6px}
+.zoom-controls button{flex:1}
 </style>
 </head>
+
 <body>
+
 <header>
 <div style="font-size:27px;font-weight:bold;color:#8cc7d7">TP</div>
 <h2>Tablaroca Pro</h2>
 <small style="color:#c5d0d8">Diseño, cálculo y presupuestos</small>
 </header>
+
 <main>
 
 <section id="home">
@@ -52,14 +58,19 @@ small,.muted{color:#687581}
 <button class="back" onclick="show('home')">← Inicio</button>
 <div class="panel">
 <h3>Nuevo proyecto</h3>
+
 <label>Nombre del proyecto</label>
 <input id="pname">
+
 <label>Nombre del cliente</label>
 <input id="client">
+
 <label>Dirección de obra</label>
 <input id="address">
+
 <label>Teléfono del cliente</label>
 <input id="phone">
+
 <button onclick="createProject()">Crear proyecto</button>
 </div>
 </section>
@@ -67,114 +78,142 @@ small,.muted{color:#687581}
 <section id="workspace" class="hidden">
 <button class="back" onclick="show('projects')">← Proyectos</button>
 <h3 id="workspaceTitle"></h3>
+
 <div class="panel">
-<div class="module"><button onclick="openDesigner()">1. Diseñador sobre fotografías y planos</button></div>
-<div class="module"><<button onclick="openSystems()">2. Sistemas constructivos</button></div>
-<div class="module"><button onclick="openRooms()">3. Habitaciones y superficies</button>
-<div class="module"><button onclick="coming('Diseñador 2D')">4. Diseñador 2D</button></div>
-<div class="module"><button onclick="coming('Visualizador 3D')">5. Visualizador 3D</button></div>
-<div class="module"><button onclick="coming('Calculadora automática')">6. Calculadora automática</button></div>
-<div class="module"><button onclick="coming('Presupuesto PDF y WhatsApp')">7. Presupuesto PDF y WhatsApp</button></div>
+<div class="module">
+<button onclick="openDesigner()">1. Diseñador sobre fotografías y planos</button>
+</div>
+
+<div class="module">
+<button onclick="openSystems()">2. Sistemas constructivos</button>
+</div>
+
+<div class="module">
+<button onclick="openRooms()">3. Habitaciones y superficies</button>
+</div>
+
+<div class="module">
+<button onclick="coming('Diseñador 2D')">4. Diseñador 2D</button>
+</div>
+
+<div class="module">
+<button onclick="coming('Visualizador 3D')">5. Visualizador 3D</button>
+</div>
+
+<div class="module">
+<button onclick="coming('Calculadora automática')">6. Calculadora automática</button>
+</div>
+
+<div class="module">
+<button onclick="coming('Presupuesto PDF y WhatsApp')">7. Presupuesto PDF y WhatsApp</button>
+</div>
 </div>
 </section>
-  <section id="rooms" class="hidden">
-  <h2>Habitaciones y superficies</h2>
 
-  <label>Nombre de la habitación</label>
-  <input id="roomName" placeholder="Ej. Recámara principal">
+<section id="rooms" class="hidden">
+<button class="back" onclick="show('workspace')">← Volver al proyecto</button>
+<h2>Habitaciones y superficies</h2>
 
-  <button onclick="addRoom()">Agregar habitación</button>
+<label>Nombre de la habitación</label>
+<input id="roomName" placeholder="Ej. Recámara principal">
 
-  <label>Habitación seleccionada</label>
-  <select id="roomSelect" onchange="renderSurfaces()"></select>
+<button onclick="addRoom()">Agregar habitación</button>
 
-  <hr>
+<label>Habitación seleccionada</label>
+<select id="roomSelect" onchange="renderSurfaces()"></select>
 
-  <h3>Agregar superficie</h3>
+<hr>
 
-  <label>Tipo de superficie</label>
-  <select id="surfaceType">
-    <option value="muro">Muro</option>
-    <option value="techo">Techo</option>
-    <option value="piso">Piso</option>
-  </select>
+<h3>Agregar superficie</h3>
 
-  <label>Nombre o ubicación</label>
-  <input id="surfaceName" placeholder="Ej. Muro norte">
+<label>Tipo de superficie</label>
+<select id="surfaceType">
+<option value="muro">Muro</option>
+<option value="techo">Techo</option>
+<option value="piso">Piso</option>
+</select>
 
-  <label>Ancho (metros)</label>
-  <input id="surfaceWidth" type="number" min="0" step="0.01">
+<label>Nombre o ubicación</label>
+<input id="surfaceName" placeholder="Ej. Muro norte">
 
-  <label>Alto o largo (metros)</label>
-  <input id="surfaceHeight" type="number" min="0" step="0.01">
+<label>Ancho (metros)</label>
+<input id="surfaceWidth" type="number" min="0" step="0.01">
 
-  <p>Área calculada: <strong id="surfaceArea">0.00 m²</strong></p>
+<label>Alto o largo (metros)</label>
+<input id="surfaceHeight" type="number" min="0" step="0.01">
 
-  <button onclick="addSurface()">Agregar superficie</button>
+<p>Área calculada: <strong id="surfaceArea">0.00 m²</strong></p>
 
-  <h3>Superficies registradas</h3>
-  <div id="surfaceList"></div>
+<button onclick="addSurface()">Agregar superficie</button>
 
-  <button onclick="show('workspace')">Regresar al proyecto</button>
-  </section>
-<section id="systems" class="hidden">
-  <h2>Sistemas constructivos</h2>
+<h3>Superficies registradas</h3>
+<div id="surfaceList"></div>
 
-  <label>Seleccionar sistema</label>
-  <select id="systemType">
-    <option value="muro_divisor">Muro divisor</option>
-    <option value="forro_muro">Forro de muro</option>
-    <option value="plafon">Plafón corrido</option>
-    <option value="plafon_reticular">Plafón reticular</option>
-    <option value="cajillo">Cajillo</option>
-    <option value="lambrin">Lambrín</option>
-    <option value="muro_humedad">Muro resistente a humedad</option>
-    <option value="muro_fuego">Muro resistente al fuego</option>
-  </select>
-
-  <label>Ancho (metros)</label>
-  <input id="systemWidth" type="number" step="0.01" min="0">
-
-  <label>Alto o largo (metros)</label>
-  <input id="systemHeight" type="number" step="0.01" min="0">
-
-  <label>Separación entre postes</label>
-  <select id="systemSpacing">
-    <option value="0.41">41 cm</option>
-    <option value="0.61">61 cm</option>
-    <option value="custom">Personalizada</option>
-  </select>
-
-  <label>Separación personalizada (metros)</label>
-  <input id="systemCustomSpacing" type="number" step="0.01" value="0.41">
-
-  <label>Capas de placa</label>
-  <select id="systemLayers">
-    <option value="1">1 capa</option>
-    <option value="2">2 capas</option>
-    <option value="3">3 capas</option>
-  </select>
-
-  <div id="systemFacesBox">
-    <label>Caras de tablaroca</label>
-    <select id="systemFaces">
-      <option value="1">1 cara</option>
-      <option value="2">2 caras</option>
-    </select>
-  </div>
-
-  <label>Desperdicio (%)</label>
-  <input id="systemWaste" type="number" value="10" min="0">
-
-  <button onclick="saveSystem()">Guardar sistema</button>
-  <button onclick="show('workspace')">Regresar al proyecto</button>
+<button onclick="show('workspace')">Regresar al proyecto</button>
 </section>
+
+<section id="systems" class="hidden">
+<button class="back" onclick="show('workspace')">← Volver al proyecto</button>
+<h2>Sistemas constructivos</h2>
+
+<label>Seleccionar sistema</label>
+<select id="systemType">
+<option value="muro_divisor">Muro divisor</option>
+<option value="forro_muro">Forro de muro</option>
+<option value="plafon">Plafón corrido</option>
+<option value="plafon_reticular">Plafón reticular</option>
+<option value="cajillo">Cajillo</option>
+<option value="lambrin">Lambrín</option>
+<option value="muro_humedad">Muro resistente a humedad</option>
+<option value="muro_fuego">Muro resistente al fuego</option>
+</select>
+
+<label>Ancho (metros)</label>
+<input id="systemWidth" type="number" step="0.01" min="0">
+
+<label>Alto o largo (metros)</label>
+<input id="systemHeight" type="number" step="0.01" min="0">
+
+<label>Separación entre postes</label>
+<select id="systemSpacing">
+<option value="0.41">41 cm</option>
+<option value="0.61">61 cm</option>
+<option value="custom">Personalizada</option>
+</select>
+
+<label>Separación personalizada (metros)</label>
+<input id="systemCustomSpacing" type="number" step="0.01" value="0.41">
+
+<label>Capas de placa</label>
+<select id="systemLayers">
+<option value="1">1 capa</option>
+<option value="2">2 capas</option>
+<option value="3">3 capas</option>
+</select>
+
+<div id="systemFacesBox">
+<label>Caras de tablaroca</label>
+<select id="systemFaces">
+<option value="1">1 cara</option>
+<option value="2">2 caras</option>
+</select>
+</div>
+
+<label>Desperdicio (%)</label>
+<input id="systemWaste" type="number" value="10" min="0">
+
+<button onclick="saveSystem()">Guardar sistema</button>
+<button onclick="show('workspace')">Regresar al proyecto</button>
+</section>
+
 <section id="designer" class="hidden">
 <button class="back" onclick="show('workspace')">← Volver al proyecto</button>
 <h3>Diseñador sobre fotografías y planos</h3>
+
 <div class="panel">
 <button class="secondary" onclick="document.getElementById('photo').click()">Abrir foto o plano</button>
 <button class="secondary" onclick="document.getElementById('camera').click()">Tomar fotografía</button>
+
 <input id="photo" type="file" accept="image/*" hidden onchange="loadImage(this)">
 <input id="camera" type="file" accept="image/*" capture="environment" hidden onchange="loadImage(this)">
 
@@ -197,13 +236,14 @@ small,.muted{color:#687581}
 
 <label>Distancia conocida para calibrar (metros)</label>
 <input id="known" type="number" step="0.01" placeholder="Ejemplo: 2.40">
-<button class="secondary" onclick="calibrate()">Calibrar escala</button>
 
+<button class="secondary" onclick="calibrate()">Calibrar escala</button>
 <button class="secondary" onclick="undo()">Deshacer último trazo</button>
+
 <div class="zoom-controls">
-  <button type="button" onclick="zoomImage(1.25)">＋ Zoom</button>
-  <button type="button" onclick="zoomImage(0.8)">－ Zoom</button>
-  <button type="button" onclick="resetZoom()">Restablecer zoom</button>
+<button type="button" onclick="zoomImage(1.25)">＋ Zoom</button>
+<button type="button" onclick="zoomImage(0.8)">－ Zoom</button>
+<button type="button" onclick="resetZoom()">Restablecer zoom</button>
 </div>
 
 <h3>Edición de línea seleccionada</h3>
@@ -215,6 +255,7 @@ small,.muted{color:#687581}
 <button type="button" onclick="deleteSelectedLine()">Eliminar línea seleccionada</button>
 
 <p id="editHint">Selecciona una línea para modificarla.</p>
+
 <h3>Elementos dibujados</h3>
 <div id="lineList" class="muted">Sin trazos.</div>
 
@@ -233,80 +274,112 @@ small,.muted{color:#687581}
 </section>
 
 </main>
-
+  
 <script>
-const KEY='tablarocaPro_projects_v1';
-let projects=JSON.parse(localStorage.getItem(KEY)||'[]');
-let activeId=null;
-let image=null;
-let lines=[];
-let first=null;
-let calibration=false;
-let scale=0;
+const KEY = 'tablarocaPro_projects_v1';
 
-const canvas=document.getElementById('canvas');
-const ctx=canvas.getContext('2d');
+let projects = JSON.parse(localStorage.getItem(KEY) || '[]');
+let activeId = null;
 
-function show(id){
- document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
- document.getElementById(id).classList.remove('hidden');
- if(id==='projects')renderProjects();
- if(id==='designer')resizeCanvas();
+let image = null;
+let lines = [];
+let first = null;
+let calibration = false;
+let scale = 0;
+
+let zoom = 1;
+let selectedLine = -1;
+let dragPoint = null;
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+function show(id) {
+  document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+
+  if (id === 'projects') renderProjects();
+  if (id === 'designer') resizeCanvas();
 }
 
-function createProject(){
- const p={
-  id:Date.now(),
-  name:document.getElementById('pname').value.trim(),
-  client:document.getElementById('client').value.trim(),
-  address:document.getElementById('address').value.trim(),
-  phone:document.getElementById('phone').value.trim(),
-  created:new Date().toISOString()
- };
- if(!p.name){alert('Escribe el nombre del proyecto');return}
- projects.unshift(p);
- saveProjects();
- ['pname','client','address','phone'].forEach(id=>document.getElementById(id).value='');
- openProject(p.id);
+function saveProjects() {
+  localStorage.setItem(KEY, JSON.stringify(projects));
 }
 
-function saveProjects(){
- localStorage.setItem(KEY,JSON.stringify(projects));
+function createProject() {
+  const p = {
+    id: Date.now(),
+    name: document.getElementById('pname').value.trim(),
+    client: document.getElementById('client').value.trim(),
+    address: document.getElementById('address').value.trim(),
+    phone: document.getElementById('phone').value.trim(),
+    created: new Date().toISOString(),
+    rooms: [],
+    system: null,
+    design: null
+  };
+
+  if (!p.name) {
+    alert('Escribe el nombre del proyecto.');
+    return;
+  }
+
+  projects.unshift(p);
+  saveProjects();
+
+  ['pname', 'client', 'address', 'phone'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+
+  openProject(p.id);
 }
 
-function renderProjects(){
- const el=document.getElementById('projectList');
- if(!projects.length){el.innerHTML='Todavía no hay proyectos.';return}
- el.innerHTML='';
- projects.forEach(p=>{
-  const div=document.createElement('div');
-  div.className='project';
-  const name=document.createElement('b');
-  name.textContent=p.name;
-  const info=document.createElement('p');
-  info.textContent=p.client||'Sin cliente';
-  const btn=document.createElement('button');
-  btn.textContent='Abrir proyecto';
-  btn.onclick=()=>openProject(p.id);
-  div.append(name,info,btn);
-  el.appendChild(div);
- });
+function renderProjects() {
+  const el = document.getElementById('projectList');
+  el.innerHTML = '';
+
+  if (!projects.length) {
+    el.textContent = 'Todavía no hay proyectos.';
+    return;
+  }
+
+  projects.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'project';
+
+    const name = document.createElement('b');
+    name.textContent = p.name;
+
+    const info = document.createElement('p');
+    info.textContent = p.client || 'Sin cliente';
+
+    const btn = document.createElement('button');
+    btn.textContent = 'Abrir proyecto';
+    btn.onclick = () => openProject(p.id);
+
+    div.append(name, info, btn);
+    el.appendChild(div);
+  });
 }
 
-function openProject(id){
- const p=projects.find(x=>x.id===id);
- if(!p)return;
- activeId=id;
- document.getElementById('workspaceTitle').textContent=p.name;
- show('workspace');
+function openProject(id) {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+
+  activeId = id;
+  document.getElementById('workspaceTitle').textContent = p.name;
+  show('workspace');
 }
 
-function coming(name){
- alert(name+' se implementará en la siguiente etapa.');
+function coming(name) {
+  alert(name + ' se implementará en una siguiente etapa.');
 }
-function openSystems(){
+
+/* SISTEMAS CONSTRUCTIVOS */
+
+function openSystems() {
   const p = projects.find(x => x.id === activeId);
-  if(!p) return;
+  if (!p) return;
 
   const s = p.system || {};
 
@@ -323,44 +396,77 @@ function openSystems(){
   show('systems');
 }
 
-function updateSystemFaces(){
+function updateSystemFaces() {
   const type = document.getElementById('systemType').value;
+
   document.getElementById('systemFacesBox').style.display =
     type === 'muro_divisor' ? 'block' : 'none';
 }
 
 document.getElementById('systemType').addEventListener('change', updateSystemFaces);
 
-function saveSystem(){
+function saveSystem() {
   const p = projects.find(x => x.id === activeId);
-  if(!p) return alert('No hay proyecto seleccionado.');
+  if (!p) {
+    alert('No hay proyecto seleccionado.');
+    return;
+  }
 
   const width = Number(document.getElementById('systemWidth').value);
   const height = Number(document.getElementById('systemHeight').value);
 
-  if(width <= 0 || height <= 0){
-    return alert('Ingresa el ancho y el alto o largo del sistema.');
+  if (width <= 0 || height <= 0) {
+    alert('Ingresa el ancho y el alto o largo del sistema.');
+    return;
   }
-function openRooms(){
-  const p = projects.find(x => x.id === activeId);
-  if(!p) return;
 
-  if(!Array.isArray(p.rooms)) p.rooms = [];
+  const spacingValue = document.getElementById('systemSpacing').value;
+  const customSpacing = Number(document.getElementById('systemCustomSpacing').value);
+
+  if (spacingValue === 'custom' && customSpacing <= 0) {
+    alert('Ingresa una separación personalizada válida.');
+    return;
+  }
+
+  p.system = {
+    type: document.getElementById('systemType').value,
+    width,
+    height,
+    spacing: spacingValue,
+    customSpacing,
+    layers: Number(document.getElementById('systemLayers').value),
+    faces: Number(document.getElementById('systemFaces').value),
+    waste: Number(document.getElementById('systemWaste').value)
+  };
+
+  saveProjects();
+  alert('Sistema constructivo guardado.');
+  show('workspace');
+}
+
+/* HABITACIONES Y SUPERFICIES */
+
+function openRooms() {
+  const p = projects.find(x => x.id === activeId);
+  if (!p) return;
+
+  if (!Array.isArray(p.rooms)) p.rooms = [];
 
   document.getElementById('roomName').value = '';
   renderRooms();
   show('rooms');
 }
 
-function addRoom(){
+function addRoom() {
   const p = projects.find(x => x.id === activeId);
   const name = document.getElementById('roomName').value.trim();
 
-  if(!p || !name){
-    return alert('Escribe el nombre de la habitación.');
+  if (!p || !name) {
+    alert('Escribe el nombre de la habitación.');
+    return;
   }
 
-  if(!Array.isArray(p.rooms)) p.rooms = [];
+  if (!Array.isArray(p.rooms)) p.rooms = [];
 
   p.rooms.push({
     id: Date.now().toString(),
@@ -373,11 +479,11 @@ function addRoom(){
   renderRooms();
 }
 
-function renderRooms(){
+function renderRooms() {
   const p = projects.find(x => x.id === activeId);
-  if(!p) return;
+  if (!p) return;
 
-  if(!Array.isArray(p.rooms)) p.rooms = [];
+  if (!Array.isArray(p.rooms)) p.rooms = [];
 
   const select = document.getElementById('roomSelect');
   select.innerHTML = '';
@@ -392,21 +498,25 @@ function renderRooms(){
   renderSurfaces();
 }
 
-function addSurface(){
+function addSurface() {
   const p = projects.find(x => x.id === activeId);
-  if(!p) return;
+  if (!p) return;
 
   const roomId = document.getElementById('roomSelect').value;
   const room = p.rooms.find(r => r.id === roomId);
 
-  if(!room) return alert('Primero agrega una habitación.');
+  if (!room) {
+    alert('Primero agrega una habitación.');
+    return;
+  }
 
   const width = Number(document.getElementById('surfaceWidth').value);
   const height = Number(document.getElementById('surfaceHeight').value);
   const name = document.getElementById('surfaceName').value.trim();
 
-  if(width <= 0 || height <= 0){
-    return alert('Ingresa ambas medidas correctamente.');
+  if (width <= 0 || height <= 0) {
+    alert('Ingresa ambas medidas correctamente.');
+    return;
   }
 
   room.surfaces.push({
@@ -428,27 +538,27 @@ function addSurface(){
   renderSurfaces();
 }
 
-function renderSurfaces(){
+function renderSurfaces() {
   const p = projects.find(x => x.id === activeId);
   const list = document.getElementById('surfaceList');
   const roomId = document.getElementById('roomSelect').value;
 
-  if(!p || !list) return;
+  if (!p || !list) return;
 
   const room = p.rooms.find(r => r.id === roomId);
 
-  if(!room){
+  if (!room) {
     list.innerHTML = '<p>Agrega una habitación para comenzar.</p>';
     return;
   }
 
-  if(!Array.isArray(room.surfaces)) room.surfaces = [];
+  if (!Array.isArray(room.surfaces)) room.surfaces = [];
 
   list.innerHTML = '';
 
   room.surfaces.forEach(surface => {
     const item = document.createElement('div');
-    item.className = 'card';
+    item.className = 'project';
 
     const typeName = {
       muro: 'Muro',
@@ -464,18 +574,18 @@ function renderSurfaces(){
 
     const remove = document.createElement('button');
     remove.textContent = 'Eliminar';
+
     remove.onclick = () => {
       room.surfaces = room.surfaces.filter(s => s.id !== surface.id);
       saveProjects();
       renderSurfaces();
     };
 
-    item.appendChild(description);
-    item.appendChild(remove);
+    item.append(description, remove);
     list.appendChild(item);
   });
 
-  if(room.surfaces.length === 0){
+  if (room.surfaces.length === 0) {
     list.innerHTML = '<p>Esta habitación todavía no tiene superficies.</p>';
   }
 }
@@ -483,226 +593,592 @@ function renderSurfaces(){
 document.getElementById('surfaceWidth').addEventListener('input', updateSurfaceArea);
 document.getElementById('surfaceHeight').addEventListener('input', updateSurfaceArea);
 
-function updateSurfaceArea(){
+function updateSurfaceArea() {
   const width = Number(document.getElementById('surfaceWidth').value) || 0;
   const height = Number(document.getElementById('surfaceHeight').value) || 0;
 
   document.getElementById('surfaceArea').textContent =
     (width * height).toFixed(2) + ' m²';
 }
-  const spacingValue = document.getElementById('systemSpacing').value;
-  const customSpacing = Number(document.getElementById('systemCustomSpacing').value);
+  /* DISEÑADOR FOTOGRÁFICO */
 
-  if(spacingValue === 'custom' && customSpacing <= 0){
-    return alert('Ingresa una separación personalizada válida.');
+function openDesigner() {
+  const p = projects.find(x => x.id === activeId);
+  if (!p) return;
+
+  image = null;
+  lines = p.design?.lines || [];
+  scale = p.design?.scale || 0;
+  zoom = 1;
+  first = null;
+  selectedLine = -1;
+  calibration = false;
+
+  document.getElementById('known').value = '';
+  document.getElementById('editLineMeasure').value = '';
+  document.getElementById('hint').textContent = 'Carga una imagen o continúa con tu diseño guardado.';
+  document.getElementById('editHint').textContent = 'Selecciona una línea para modificarla.';
+
+  if (p.design?.image) {
+    const im = new Image();
+
+    im.onload = () => {
+      image = im;
+
+      // Compatibilidad con trazos guardados anteriormente.
+      lines = lines.map(l => {
+        if (l.x1 <= 1 && l.y1 <= 1 && l.x2 <= 1 && l.y2 <= 1) {
+          return {
+            ...l,
+            x1: l.x1 * image.width,
+            y1: l.y1 * image.height,
+            x2: l.x2 * image.width,
+            y2: l.y2 * image.height
+          };
+        }
+        return l;
+      });
+
+      show('designer');
+      resizeCanvas();
+      renderLines();
+    };
+
+    im.src = p.design.image;
+  } else {
+    show('designer');
+    renderLines();
+    draw();
+  }
+}
+
+function loadImage(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith('image/')) {
+    alert('Selecciona una imagen válida.');
+    input.value = '';
+    return;
   }
 
-  p.system = {
-    type: document.getElementById('systemType').value,
-    width,
-    height,
-    spacing: spacingValue,
-    customSpacing,
-    layers: Number(document.getElementById('systemLayers').value),
-    faces: Number(document.getElementById('systemFaces').value),
-    waste: Number(document.getElementById('systemWaste').value)
+  const reader = new FileReader();
+
+  reader.onload = e => {
+    const im = new Image();
+
+    im.onload = () => {
+      image = im;
+      lines = [];
+      scale = 0;
+      zoom = 1;
+      first = null;
+      selectedLine = -1;
+      calibration = false;
+
+      resizeCanvas();
+      renderLines();
+
+      document.getElementById('hint').textContent =
+        'Imagen cargada. Puedes calibrar la escala o comenzar a dibujar.';
+    };
+
+    im.onerror = () => alert('No se pudo abrir la imagen.');
+    im.src = e.target.result;
   };
 
-  saveProjects();
-  alert('Sistema constructivo guardado.');
-  show('workspace');
- }
-function openDesigner(){
- const p=projects.find(x=>x.id===activeId);
- if(!p)return;
- image=null;
- lines=p.design?.lines||[];
- scale=p.design?.scale||0;
- document.getElementById('lineList').innerHTML='Sin trazos.';
- document.getElementById('hint').textContent='Carga una imagen o continúa con tu diseño guardado.';
- document.getElementById('known').value='';
- if(p.design?.image){
-  const im=new Image();
-  im.onload=()=>{
-   image=im;
-   show('designer');
-   draw();
-   renderLines();
-  };
-  im.src=p.design.image;
- }else{
-  show('designer');
+  reader.readAsDataURL(file);
+  input.value = '';
+}
+
+function resizeCanvas() {
+  if (!canvas) return;
+
+  const w = canvas.parentElement.clientWidth;
+  const h = Math.min(window.innerHeight * 0.55, 520);
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  canvas.width = Math.max(280, w) * dpr;
+  canvas.height = Math.max(260, h) * dpr;
+
+  canvas.style.height = h + 'px';
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
   draw();
-  renderLines();
- }
 }
 
-function loadImage(input){
- const file=input.files[0];
- if(!file)return;
- const reader=new FileReader();
- reader.onload=e=>{
-  const im=new Image();
-  im.onload=()=>{
-   image=im;
-   lines=[];
-   scale=0;
-   first=null;
-   draw();
-   renderLines();
-   document.getElementById('hint').textContent='Imagen cargada. Ya puedes dibujar.';
+function canvasSize() {
+  const r = canvas.getBoundingClientRect();
+  return { width: r.width, height: r.height };
+}
+
+function imageRect() {
+  if (!image) return null;
+
+  const size = canvasSize();
+
+  const base = Math.min(
+    size.width / image.width,
+    size.height / image.height
+  );
+
+  const s = base * zoom;
+
+  const w = image.width * s;
+  const h = image.height * s;
+
+  return {
+    x: (size.width - w) / 2,
+    y: (size.height - h) / 2,
+    w,
+    h
   };
-  im.src=e.target.result;
- };
- reader.readAsDataURL(file);
- input.value='';
 }
 
-function resizeCanvas(){
- const w=canvas.parentElement.clientWidth;
- const h=Math.min(window.innerHeight*.55,520);
- canvas.width=Math.max(280,w);
- canvas.height=Math.max(260,h);
- draw();
+function imageToCanvas(x, y) {
+  const r = imageRect();
+
+  return {
+    x: r.x + (x / image.width) * r.w,
+    y: r.y + (y / image.height) * r.h
+  };
 }
 
-function imageRect(){
- if(!image)return null;
- const s=Math.min(canvas.width/image.width,canvas.height/image.height);
- const w=image.width*s;
- const h=image.height*s;
- return{x:(canvas.width-w)/2,y:(canvas.height-h)/2,w,h};
+function canvasToImage(x, y) {
+  const r = imageRect();
+
+  return {
+    x: Math.max(0, Math.min(image.width, (x - r.x) / r.w * image.width)),
+    y: Math.max(0, Math.min(image.height, (y - r.y) / r.h * image.height))
+  };
 }
 
-function draw(){
- ctx.clearRect(0,0,canvas.width,canvas.height);
- ctx.fillStyle='#e5eaee';
- ctx.fillRect(0,0,canvas.width,canvas.height);
- const r=imageRect();
- if(image&&r)ctx.drawImage(image,r.x,r.y,r.w,r.h);
- lines.forEach(l=>{
-  const x1=l.x1*canvas.width,y1=l.y1*canvas.height;
-  const x2=l.x2*canvas.width,y2=l.y2*canvas.height;
-  ctx.strokeStyle='#e34234';
-  ctx.lineWidth=3;
+function draw() {
+  if (!canvas || !ctx) return;
+
+  const size = canvasSize();
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#e5eaee';
+  ctx.fillRect(0, 0, size.width, size.height);
+
+  const r = imageRect();
+
+  if (image && r) {
+    ctx.drawImage(image, r.x, r.y, r.w, r.h);
+  }
+
+  lines.forEach((l, i) => {
+    const a = imageToCanvas(l.x1, l.y1);
+    const b = imageToCanvas(l.x2, l.y2);
+
+    ctx.strokeStyle = i === selectedLine ? '#176b87' : '#e34234';
+    ctx.lineWidth = i === selectedLine ? 5 : 3;
+
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+
+    drawHandle(a);
+    drawHandle(b);
+
+    const real = lineLength(l);
+
+    const label = l.realLength
+      ? l.realLength.toFixed(2) + ' m'
+      : scale
+        ? real.toFixed(2) + ' m'
+        : 'Sin escala';
+
+    ctx.fillStyle = '#17212b';
+    ctx.font = 'bold 12px system-ui';
+
+    ctx.fillText(
+      l.type + ' · ' + label,
+      (a.x + b.x) / 2 + 5,
+      (a.y + b.y) / 2 - 7
+    );
+  });
+
+  if (first) {
+    const p = imageToCanvas(first.x, first.y);
+
+    ctx.fillStyle = '#176b87';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawHandle(p) {
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#176b87';
+  ctx.lineWidth = 2;
+
   ctx.beginPath();
-  ctx.moveTo(x1,y1);
-  ctx.lineTo(x2,y2);
-  ctx.stroke();
-  ctx.fillStyle='#17212b';
-  ctx.font='bold 12px system-ui';
-  const m=length(l);
-  ctx.fillText(l.type+(scale?' '+m.toFixed(2)+' m':''),(x1+x2)/2+5,(y1+y2)/2-6);
- });
- if(first){
-  ctx.fillStyle='#176b87';
-  ctx.beginPath();
-  ctx.arc(first.x*canvas.width,first.y*canvas.height,6,0,Math.PI*2);
+  ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
   ctx.fill();
- }
+  ctx.stroke();
 }
 
-function point(e){
- const r=canvas.getBoundingClientRect();
- return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};
+function point(e) {
+  const r = canvas.getBoundingClientRect();
+
+  return {
+    x: e.clientX - r.left,
+    y: e.clientY - r.top
+  };
 }
 
-function length(l){
- if(!scale)return 0;
- const dx=(l.x2-l.x1)*canvas.width;
- const dy=(l.y2-l.y1)*canvas.height;
- return Math.hypot(dx,dy)/scale;
+function lineLength(l) {
+  if (!image) return 0;
+
+  const dx = l.x2 - l.x1;
+  const dy = l.y2 - l.y1;
+
+  const pixels = Math.hypot(dx, dy);
+
+  if (l.realLength > 0) return l.realLength;
+  if (!scale) return 0;
+
+  return pixels / scale;
 }
 
-canvas.addEventListener('pointerdown',e=>{
- if(!image){
-  document.getElementById('hint').textContent='Primero carga una fotografía o plano.';
-  return;
- }
- const p=point(e);
- if(!first){
-  first=p;
-  document.getElementById('hint').textContent='Marca el segundo extremo del trazo.';
-  draw();
-  return;
- }
- const l={
-  x1:first.x,y1:first.y,
-  x2:p.x,y2:p.y,
-  type:calibration?'Calibración':document.getElementById('element').value
- };
- if(calibration){
-  const known=Number(document.getElementById('known').value);
-  const px=Math.hypot((p.x-first.x)*canvas.width,(p.y-first.y)*canvas.height);
-  if(known>0&&px>0){
-   scale=px/known;
-   document.getElementById('hint').textContent='Escala calibrada. Ya puedes dibujar perfiles.';
-  }else{
-   document.getElementById('hint').textContent='Distancia no válida. Intenta de nuevo.';
+function distanceToSegment(p, a, b) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+
+  if (dx === 0 && dy === 0) {
+    return Math.hypot(p.x - a.x, p.y - a.y);
   }
-  calibration=false;
- }else{
-  lines.push(l);
+
+  const t = Math.max(0, Math.min(1,
+    ((p.x - a.x) * dx + (p.y - a.y) * dy) /
+    (dx * dx + dy * dy)
+  ));
+
+  const x = a.x + t * dx;
+  const y = a.y + t * dy;
+
+  return Math.hypot(p.x - x, p.y - y);
+}
+
+function findLine(p) {
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const a = imageToCanvas(lines[i].x1, lines[i].y1);
+    const b = imageToCanvas(lines[i].x2, lines[i].y2);
+
+    if (Math.hypot(p.x - a.x, p.y - a.y) < 18) {
+      return { index: i, endpoint: 1 };
+    }
+
+    if (Math.hypot(p.x - b.x, p.y - b.y) < 18) {
+      return { index: i, endpoint: 2 };
+    }
+
+    if (distanceToSegment(p, a, b) < 10) {
+      return { index: i, endpoint: 0 };
+    }
+  }
+
+  return null;
+}
+
+canvas.addEventListener('pointerdown', e => {
+  if (!image) {
+    document.getElementById('hint').textContent =
+      'Primero carga una fotografía o plano.';
+    return;
+  }
+
+  e.preventDefault();
+
+  const p = point(e);
+
+  // Seleccionar una línea o mover uno de sus extremos.
+  const found = findLine(p);
+
+  if (found) {
+    selectedLine = found.index;
+
+    if (found.endpoint !== 0) {
+      dragPoint = found.endpoint;
+      canvas.setPointerCapture(e.pointerId);
+    }
+
+    const l = lines[selectedLine];
+
+    document.getElementById('editLineMeasure').value =
+      lineLength(l).toFixed(2);
+
+    document.getElementById('editHint').textContent =
+      'Línea seleccionada. Puedes modificar su medida o arrastrar sus extremos.';
+
+    draw();
+    renderLines();
+    return;
+  }
+
+  selectedLine = -1;
+
+  const imgPoint = canvasToImage(p.x, p.y);
+
+  if (!first) {
+    first = imgPoint;
+
+    document.getElementById('hint').textContent =
+      'Marca el segundo extremo de la línea.';
+
+    draw();
+    return;
+  }
+
+  const second = imgPoint;
+
+  if (Math.hypot(second.x - first.x, second.y - first.y) < 2) {
+    first = null;
+    draw();
+    return;
+  }
+
+  if (calibration) {
+    const known = Number(document.getElementById('known').value);
+    const pixels = Math.hypot(
+      second.x - first.x,
+      second.y - first.y
+    );
+
+    if (known > 0 && pixels > 0) {
+      scale = pixels / known;
+
+      lines.forEach(l => {
+        delete l.realLength;
+      });
+
+      document.getElementById('hint').textContent =
+        'Escala calibrada correctamente.';
+    } else {
+      document.getElementById('hint').textContent =
+        'La distancia no es válida.';
+    }
+
+    calibration = false;
+  } else {
+    lines.push({
+      x1: first.x,
+      y1: first.y,
+      x2: second.x,
+      y2: second.y,
+      type: document.getElementById('element').value
+    });
+
+    document.getElementById('hint').textContent =
+      'Línea agregada. Puedes dibujar otra o seleccionar una existente.';
+  }
+
+  first = null;
+  draw();
   renderLines();
- }
- first=null;
- draw();
 });
 
-function calibrate(){
- if(!image){alert('Primero carga una imagen');return}
- if(Number(document.getElementById('known').value)<=0){
-  alert('Escribe una distancia conocida en metros');return;
- }
- calibration=true;
- first=null;
- document.getElementById('hint').textContent='Marca los dos extremos de la distancia conocida.';
-}
+canvas.addEventListener('pointermove', e => {
+  if (!dragPoint || selectedLine < 0 || !image) return;
 
-function undo(){
- lines.pop();
- first=null;
- draw();
- renderLines();
-}
+  const p = point(e);
+  const imgPoint = canvasToImage(p.x, p.y);
+  const l = lines[selectedLine];
 
-function renderLines(){
- const el=document.getElementById('lineList');
- if(!lines.length){el.textContent='Sin trazos.';return}
- el.innerHTML='';
- lines.forEach((l,i)=>{
-  const div=document.createElement('div');
-  div.className='project';
-  div.textContent=(i+1)+'. '+l.type+(scale?' — '+length(l).toFixed(2)+' m':' — sin escala');
-  el.appendChild(div);
- });
-}
+  if (dragPoint === 1) {
+    l.x1 = imgPoint.x;
+    l.y1 = imgPoint.y;
+  } else {
+    l.x2 = imgPoint.x;
+    l.y2 = imgPoint.y;
+  }
 
-function saveDesign(){
- if(!image){alert('Primero carga una fotografía o plano');return}
- const p=projects.find(x=>x.id===activeId);
- if(!p)return;
- const temp=document.createElement('canvas');
- temp.width=image.naturalWidth;
- temp.height=image.naturalHeight;
- temp.getContext('2d').drawImage(image,0,0);
- p.design={
-  image:temp.toDataURL('image/jpeg',.75),
-  lines:lines,
-  scale:scale,
-  saved:new Date().toISOString()
- };
- try{
-  saveProjects();
-  alert('Diseño guardado en el proyecto.');
- }catch(e){
-  alert('No se pudo guardar. Prueba con una fotografía más pequeña.');
- }
-}
-
-window.addEventListener('resize',()=>{
- if(!document.getElementById('designer').classList.contains('hidden'))resizeCanvas();
+  draw();
+  renderLines();
 });
+
+canvas.addEventListener('pointerup', () => {
+  dragPoint = null;
+});
+
+canvas.addEventListener('pointercancel', () => {
+  dragPoint = null;
+});
+
+function calibrate() {
+  if (!image) {
+    alert('Primero carga una imagen.');
+    return;
+  }
+
+  if (Number(document.getElementById('known').value) <= 0) {
+    alert('Escribe una distancia conocida en metros.');
+    return;
+  }
+
+  calibration = true;
+  first = null;
+  selectedLine = -1;
+
+  document.getElementById('hint').textContent =
+    'Marca los dos extremos de una distancia real conocida.';
+
+  draw();
+}
+
+function undo() {
+  if (first) {
+    first = null;
+  } else if (lines.length) {
+    lines.pop();
+  }
+
+  selectedLine = -1;
+  draw();
+  renderLines();
+}
+
+function zoomImage(factor) {
+  if (!image) {
+    alert('Primero carga una imagen.');
+    return;
+  }
+
+  zoom = Math.max(1, Math.min(5, zoom * factor));
+  draw();
+}
+
+function resetZoom() {
+  zoom = 1;
+  draw();
+}
+
+function applyLineMeasure() {
+  if (selectedLine < 0 || !lines[selectedLine]) {
+    alert('Primero selecciona una línea.');
+    return;
+  }
+
+  const measure = Number(
+    document.getElementById('editLineMeasure').value
+  );
+
+  if (measure <= 0) {
+    alert('Escribe una medida válida en metros.');
+    return;
+  }
+
+  lines[selectedLine].realLength = measure;
+
+  draw();
+  renderLines();
+
+  document.getElementById('editHint').textContent =
+    'Medida actualizada. Guarda el diseño para conservar los cambios.';
+}
+
+function deleteSelectedLine() {
+  if (selectedLine < 0 || !lines[selectedLine]) {
+    alert('Primero selecciona una línea.');
+    return;
+  }
+
+  lines.splice(selectedLine, 1);
+  selectedLine = -1;
+
+  document.getElementById('editLineMeasure').value = '';
+  document.getElementById('editHint').textContent =
+    'Línea eliminada.';
+
+  draw();
+  renderLines();
+}
+
+function renderLines() {
+  const el = document.getElementById('lineList');
+  el.innerHTML = '';
+
+  if (!lines.length) {
+    el.textContent = 'Sin trazos.';
+    return;
+  }
+
+  lines.forEach((l, i) => {
+    const div = document.createElement('div');
+    div.className = 'project';
+
+    const measure = l.realLength
+      ? l.realLength.toFixed(2) + ' m'
+      : scale
+        ? lineLength(l).toFixed(2) + ' m'
+        : 'Sin escala';
+
+    div.textContent = (i + 1) + '. ' + l.type + ' — ' + measure;
+
+    div.style.cursor = 'pointer';
+
+    if (i === selectedLine) {
+      div.style.background = '#e5edf1';
+    }
+
+    div.onclick = () => {
+      selectedLine = i;
+      document.getElementById('editLineMeasure').value =
+        lineLength(l).toFixed(2);
+
+      document.getElementById('editHint').textContent =
+        'Línea seleccionada. Puedes editar su medida o sus extremos.';
+
+      draw();
+      renderLines();
+    };
+
+    el.appendChild(div);
+  });
+}
+
+function saveDesign() {
+  if (!image) {
+    alert('Primero carga una fotografía o plano.');
+    return;
+  }
+
+  const p = projects.find(x => x.id === activeId);
+  if (!p) return;
+
+  const temp = document.createElement('canvas');
+  temp.width = image.naturalWidth;
+  temp.height = image.naturalHeight;
+
+  temp.getContext('2d').drawImage(image, 0, 0);
+
+  p.design = {
+    image: temp.toDataURL('image/jpeg', 0.75),
+    lines: lines,
+    scale: scale,
+    saved: new Date().toISOString()
+  };
+
+  try {
+    saveProjects();
+    alert('Diseño guardado en el proyecto.');
+  } catch (e) {
+    alert('No se pudo guardar. Prueba con una fotografía más pequeña.');
+  }
+}
+
+window.addEventListener('resize', () => {
+  if (!document.getElementById('designer').classList.contains('hidden')) {
+    resizeCanvas();
+  }
+});
+
 </script>
 </body>
 </html>
