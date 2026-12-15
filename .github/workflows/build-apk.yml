@@ -1,9 +1,7 @@
-name: Generar APK
+name: Generar APK firmada
 
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [ main ]
   push:
     branches: [ main, mejoras/disenador-fotografico ]
 
@@ -28,12 +26,30 @@ jobs:
       - name: Validar JavaScript del diseñador
         run: python3 -c "from pathlib import Path; h=Path('app/src/main/assets/index.html').read_text(); j=h.split('<script>',1)[1].split(chr(60)+'/script'+chr(62),1)[0]; Path('/tmp/tablaroca.js').write_text(j)" && node --check /tmp/tablaroca.js
 
-      - name: Compilar APK
-        run: gradle assembleDebug --no-daemon
+      - name: Preparar y verificar llave de firma
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64"
+          test -n "$KEYSTORE_PASSWORD"
+          test -n "$KEY_ALIAS"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > app/tablaroca-release.jks
+          keytool -list -keystore app/tablaroca-release.jks -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          echo "Llave de firma verificada."
+
+      - name: Compilar APK firmada
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle assembleRelease --no-daemon
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
-          name: TablarocaPro-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: TablarocaPro-firmada
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
