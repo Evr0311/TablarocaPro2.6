@@ -24,7 +24,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Validar JavaScript del diseñador
-        run: python3 -c "from pathlib import Path; h=Path('app/src/main/assets/index.html').read_text(); j=h.split('<script>',1)[1].split(chr(60)+'/script'+chr(62),1)[0]; Path('/tmp/tablaroca.js').write_text(j)" && node --check /tmp/tablaroca.js
+        run: python3 -c "from pathlib import Path; h=Path('app/src/main/assets/index.html').read_text(); j=h.split('<script>',1)[1].split(chr(60)+'/script'+chr(62),1)[0]; Path('/tmp/tablaroca.js').write_text(j)" && node --check /tmp/tablaroca.js && node --check app/src/main/assets/systems.js
 
       - name: Preparar y verificar llave de firma
         env:
