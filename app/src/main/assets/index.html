@@ -263,7 +263,8 @@ small,.muted{color:#687581}
 <canvas id="canvas"></canvas>
 </div>
 
-<p class="muted" id="hint">Carga una fotografía o plano para comenzar.</p>
+<p class="muted" id="hint">1. Carga una imagen. 2. Calibra una distancia que conozcas. 3. Dibuja las líneas.</p>
+<p class="muted" id="scaleStatus">Escala: sin calibrar.</p>
 
 <label>Distancia conocida para calibrar (metros)</label>
 <input id="known" type="number" step="0.01" placeholder="Ejemplo: 2.40">
@@ -327,6 +328,7 @@ let panStart = null;
 let panX = 0, panY = 0;
 let loupePoint = null;
 let movingFirst = false;
+let pointerActive = false;
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -652,6 +654,7 @@ function openDesigner() {
   calibration = false;
 
   document.getElementById('known').value = '';
+  document.getElementById('scaleStatus').textContent = scale > 0 ? 'Escala calibrada guardada.' : 'Escala: sin calibrar.';
   document.getElementById('editLineMeasure').value = '';
   document.getElementById('hint').textContent = 'Carga una imagen o continúa con tu diseño guardado.';
   document.getElementById('editHint').textContent = 'Selecciona una línea para modificarla.';
@@ -708,6 +711,7 @@ function loadImage(input) {
       image = im;
       lines = [];
       scale = 0;
+      document.getElementById('scaleStatus').textContent = 'Escala: sin calibrar.';
       zoom = 1;
       first = null;
       selectedLine = -1;
@@ -848,7 +852,7 @@ function draw() {
     ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
     ctx.fill();
   }
-  if (loupePoint && image) drawLoupe(loupePoint);
+  if (pointerActive && loupePoint && image) drawLoupe(loupePoint);
 }
 
 function drawLoupe(p) {
@@ -890,9 +894,7 @@ function lineLength(l) {
 
   const pixels = Math.hypot(dx, dy);
 
-  if (l.realLength > 0) return l.realLength;
-  if (!scale) return 0;
-
+  if (!scale || !Number.isFinite(scale) || scale <= 0) return 0;
   return pixels / scale;
 }
 
@@ -945,7 +947,9 @@ canvas.addEventListener('pointerdown', e => {
 
   e.preventDefault();
 
+  pointerActive = true;
   const p = point(e);
+  loupePoint = p;
   if (panMode) { panStart = {x:p.x,y:p.y,px:panX,py:panY}; canvas.setPointerCapture(e.pointerId); return; }
 
   // Seleccionar una línea o mover uno de sus extremos.
@@ -1006,12 +1010,17 @@ canvas.addEventListener('pointerdown', e => {
     if (known > 0 && pixels > 0) {
       scale = pixels / known;
 
-      lines.forEach(l => {
-        delete l.realLength;
-      });
-
-      document.getElementById('hint').textContent =
-        'Escala calibrada correctamente.';
+      if (!Number.isFinite(scale) || scale <= 0) {
+        scale = 0;
+        document.getElementById('scaleStatus').textContent = 'Escala: sin calibrar.';
+        document.getElementById('hint').textContent = 'No se pudo calibrar. Marca dos puntos más separados y vuelve a intentarlo.';
+      } else {
+        lines.forEach(l => { delete l.realLength; });
+        document.getElementById('scaleStatus').textContent =
+          'Escala calibrada: ' + known.toFixed(2) + ' m entre los dos puntos.';
+        document.getElementById('hint').textContent =
+          'Listo. Las líneas nuevas se medirán usando esta escala.';
+      }
     } else {
       document.getElementById('hint').textContent =
         'La distancia no es válida.';
@@ -1042,6 +1051,7 @@ canvas.addEventListener('pointerdown', e => {
 
 canvas.addEventListener('pointermove', e => {
   const p = point(e);
+  if (pointerActive) loupePoint = p;
   if (panStart) { panX = panStart.px + p.x - panStart.x; panY = panStart.py + p.y - panStart.y; draw(); return; }
   if (movingFirst && first) { first = canvasToImage(p.x,p.y); loupePoint = p; draw(); return; }
   if (!dragPoint || selectedLine < 0 || !image) { loupePoint = p; draw(); return; }
@@ -1061,13 +1071,17 @@ canvas.addEventListener('pointermove', e => {
   renderLines();
 });
 
-canvas.addEventListener('pointerup', () => {
-  dragPoint = null; panStart = null; movingFirst = false;
-});
+function finishPointer() {
+  dragPoint = null;
+  panStart = null;
+  movingFirst = false;
+  pointerActive = false;
+  loupePoint = null;
+  draw();
+}
 
-canvas.addEventListener('pointercancel', () => {
-  dragPoint = null; panStart = null;
-});
+canvas.addEventListener('pointerup', finishPointer);
+canvas.addEventListener('pointercancel', finishPointer);
 
 function calibrate() {
   if (!image) {
@@ -1083,9 +1097,10 @@ function calibrate() {
   calibration = true;
   first = null;
   selectedLine = -1;
+  document.getElementById('scaleStatus').textContent = 'Escala: seleccionando referencia…';
 
   document.getElementById('hint').textContent =
-    'Marca los dos extremos de una distancia real conocida.';
+    'Toca el primer extremo de una distancia que conozcas; después toca el segundo. Escribe esa distancia en metros.';
 
   draw();
 }
