@@ -93,19 +93,19 @@ small,.muted{color:#687581}
 </div>
 
 <div class="module">
-<button onclick="coming('Diseñador 2D')">4. Diseñador 2D</button>
+<button onclick="open2D()">4. Diseñador 2D</button>
 </div>
 
 <div class="module">
-<button onclick="coming('Visualizador 3D')">5. Visualizador 3D</button>
+<button onclick="open3D()">5. Visualizador 3D</button>
 </div>
 
 <div class="module">
-<button onclick="coming('Calculadora automática')">6. Calculadora automática</button>
+<button onclick="openCalculator()">6. Calculadora automática</button>
 </div>
 
 <div class="module">
-<button onclick="coming('Presupuesto PDF y WhatsApp')">7. Presupuesto PDF y WhatsApp</button>
+<button onclick="openBudget()">7. Presupuesto PDF y WhatsApp</button>
 </div>
 </div>
 </section>
@@ -263,7 +263,7 @@ small,.muted{color:#687581}
 </div>
 </section>
 
-<section id="settings" class="hidden">
+<section id="designer2d" class="hidden"><button onclick="show('workspace')">Volver</button><h2>Diseñador 2D</h2><div class="panel"><input id="d2Name" placeholder="Nombre"><input id="d2Width" type="number" placeholder="Ancho m"><input id="d2Height" type="number" placeholder="Alto m"><button onclick="add2DElement()">Agregar</button><div id="d2List"></div></div></section><section id="preview3d" class="hidden"><button onclick="show('workspace')">Volver</button><h2>Vista 3D</h2><div class="panel" id="preview3dContent"></div></section><section id="calculator" class="hidden"><button onclick="show('workspace')">Volver</button><h2>Calculadora</h2><div class="panel" id="calcResults"></div></section><section id="budget" class="hidden"><button onclick="show('workspace')">Volver</button><h2>Presupuesto</h2><div class="panel" id="budgetResults"></div><button onclick="printBudget()">Imprimir / PDF</button><button onclick="shareBudget()">WhatsApp</button></div></section><section id="settings" class="hidden">
 <button class="back" onclick="show('home')">← Inicio</button>
 <div class="panel">
 <h3>Configuración</h3>
@@ -371,7 +371,818 @@ function openProject(id) {
   show('workspace');
 }
 
-function coming(name) {
+function open2D(){const p=projects.find(x=>x.id===activeId);if(!p)return;p.elements2d=p.elements2d||[];render2D();show('designer2d');}function render2D(){const p=projects.find(x=>x.id===activeId),el=document.getElementById('d2List');el.innerHTML='';(p.elements2d||[]).forEach((v,i)=>{const d=document.createElement('p');d.textContent=(i+1)+'. '+v.name+' '+v.width+' x '+v.height+' m';el.appendChild(d);});}function add2DElement(){const p=projects.find(x=>x.id===activeId),w=Number(d2Width.value),h=Number(d2Height.value);if(!p||w<=0||h<=0){alert('Medidas inválidas');return;}p.elements2d=p.elements2d||[];p.elements2d.push({name:d2Name.value||'Elemento',width:w,height:h});saveProjects();render2D();}function open3D(){const p=projects.find(x=>x.id===activeId),w=Number(p.system?.width)||2.4,h=Number(p.system?.height)||2.4;preview3dContent.innerHTML='<svg viewBox="0 0 320 220" style="width:100%"><polygon points="40,180 200,180 270,135 110,135" fill="#d9e3e8" stroke="#456"/><polygon points="40,180 40,60 200,60 200,180" fill="#eef3f5" stroke="#456"/><polygon points="200,60 270,15 270,135 200,180" fill="#c5d6df" stroke="#456"/><text x="100" y="205">'+w.toFixed(2)+' m</text><text x="10" y="120">'+h.toFixed(2)+' m</text></svg>';show('preview3d');}function getCalc(){const p=projects.find(x=>x.id===activeId);if(!p)return null;let a=0;if(p.system?.width&&p.system?.height)a=p.system.width*p.system.height*(p.system.faces||1)*(p.system.layers||1);(p.rooms||[]).forEach(r=>(r.surfaces||[]).forEach(v=>a+=v.area));(p.elements2d||[]).forEach(v=>a+=v.width*v.height);return {area:a,boards:Math.ceil(a/2.9768*1.1),posts:p.system?.width?Math.ceil(p.system.width/(Number(p.system.spacing)||.41)+1):0};}function openCalculator(){const e=getCalc();if(!e)return;calcResults.innerHTML='<p>Área: '+e.area.toFixed(2)+' m²</p><p>Placas: '+e.boards+'</p><p>Postes estimados: '+e.posts+'</p>';show('calculator');}function openBudget(){const e=getCalc(),p=projects.find(x=>x.id===activeId);if(!e||!p)return;const total=e.boards*218+e.posts*75;budgetResults.innerHTML='<h3>'+p.name+'</h3><p>Cliente: '+(p.client||'')+'</p><p>Área: '+e.area.toFixed(2)+' m²</p><p>Placas: '+e.boards+' · Postes: '+e.posts+'</p><h3>Total materiales estimado: 
+  alert(name + ' se implementará en una siguiente etapa.');
+}
+
+/* SISTEMAS CONSTRUCTIVOS */
+
+function openSystems() {
+  const p = projects.find(x => x.id === activeId);
+  if (!p) return;
+
+  const s = p.system || {};
+
+  document.getElementById('systemType').value = s.type || 'muro_divisor';
+  document.getElementById('systemWidth').value = s.width || '';
+  document.getElementById('systemHeight').value = s.height || '';
+  document.getElementById('systemSpacing').value = s.spacing || '0.41';
+  document.getElementById('systemCustomSpacing').value = s.customSpacing || '0.41';
+  document.getElementById('systemLayers').value = s.layers || '1';
+  document.getElementById('systemFaces').value = s.faces || '2';
+  document.getElementById('systemWaste').value = s.waste ?? 10;
+
+  updateSystemFaces();
+  show('systems');
+}
+
+function updateSystemFaces() {
+  const type = document.getElementById('systemType').value;
+
+  document.getElementById('systemFacesBox').style.display =
+    type === 'muro_divisor' ? 'block' : 'none';
+}
+
+document.getElementById('systemType').addEventListener('change', updateSystemFaces);
+
+function saveSystem() {
+  const p = projects.find(x => x.id === activeId);
+  if (!p) {
+    alert('No hay proyecto seleccionado.');
+    return;
+  }
+
+  const width = Number(document.getElementById('systemWidth').value);
+  const height = Number(document.getElementById('systemHeight').value);
+
+  if (width <= 0 || height <= 0) {
+    alert('Ingresa el ancho y el alto o largo del sistema.');
+    return;
+  }
+
+  const spacingValue = document.getElementById('systemSpacing').value;
+  const customSpacing = Number(document.getElementById('systemCustomSpacing').value);
+
+  if (spacingValue === 'custom' && customSpacing <= 0) {
+    alert('Ingresa una separación personalizada válida.');
+    return;
+  }
+
+  p.system = {
+    type: document.getElementById('systemType').value,
+    width,
+    height,
+    spacing: spacingValue,
+    customSpacing,
+    layers: Number(document.getElementById('systemLayers').value),
+    faces: Number(document.getElementById('systemFaces').value),
+    waste: Number(document.getElementById('systemWaste').value)
+  };
+
+  saveProjects();
+  alert('Sistema constructivo guardado.');
+  show('workspace');
+}
+
+/* HABITACIONES Y SUPERFICIES */
+
+function openRooms() {
+  const p = projects.find(x => x.id === activeId);
+  if (!p) return;
+
+  if (!Array.isArray(p.rooms)) p.rooms = [];
+
+  document.getElementById('roomName').value = '';
+  renderRooms();
+  show('rooms');
+}
+
+function addRoom() {
+  const p = projects.find(x => x.id === activeId);
+  const name = document.getElementById('roomName').value.trim();
+
+  if (!p || !name) {
+    alert('Escribe el nombre de la habitación.');
+    return;
+  }
+
+  if (!Array.isArray(p.rooms)) p.rooms = [];
+
+  p.rooms.push({
+    id: Date.now().toString(),
+    name,
+    surfaces: []
+  });
+
+  saveProjects();
+  document.getElementById('roomName').value = '';
+  renderRooms();
+}
+
+function renderRooms() {
+  const p = projects.find(x => x.id === activeId);
+  if (!p) return;
+
+  if (!Array.isArray(p.rooms)) p.rooms = [];
+
+  const select = document.getElementById('roomSelect');
+  select.innerHTML = '';
+
+  p.rooms.forEach(room => {
+    const option = document.createElement('option');
+    option.value = room.id;
+    option.textContent = room.name;
+    select.appendChild(option);
+  });
+
+  renderSurfaces();
+}
+
+function addSurface() {
+  const p = projects.find(x => x.id === activeId);
+  if (!p) return;
+
+  const roomId = document.getElementById('roomSelect').value;
+  const room = p.rooms.find(r => r.id === roomId);
+
+  if (!room) {
+    alert('Primero agrega una habitación.');
+    return;
+  }
+
+  const width = Number(document.getElementById('surfaceWidth').value);
+  const height = Number(document.getElementById('surfaceHeight').value);
+  const name = document.getElementById('surfaceName').value.trim();
+
+  if (width <= 0 || height <= 0) {
+    alert('Ingresa ambas medidas correctamente.');
+    return;
+  }
+
+  room.surfaces.push({
+    id: Date.now().toString(),
+    type: document.getElementById('surfaceType').value,
+    name: name || 'Superficie sin nombre',
+    width,
+    height,
+    area: width * height
+  });
+
+  saveProjects();
+
+  document.getElementById('surfaceName').value = '';
+  document.getElementById('surfaceWidth').value = '';
+  document.getElementById('surfaceHeight').value = '';
+  document.getElementById('surfaceArea').textContent = '0.00 m²';
+
+  renderSurfaces();
+}
+
+function renderSurfaces() {
+  const p = projects.find(x => x.id === activeId);
+  const list = document.getElementById('surfaceList');
+  const roomId = document.getElementById('roomSelect').value;
+
+  if (!p || !list) return;
+
+  const room = p.rooms.find(r => r.id === roomId);
+
+  if (!room) {
+    list.innerHTML = '<p>Agrega una habitación para comenzar.</p>';
+    return;
+  }
+
+  if (!Array.isArray(room.surfaces)) room.surfaces = [];
+
+  list.innerHTML = '';
+
+  room.surfaces.forEach(surface => {
+    const item = document.createElement('div');
+    item.className = 'project';
+
+    const typeName = {
+      muro: 'Muro',
+      techo: 'Techo',
+      piso: 'Piso'
+    }[surface.type] || surface.type;
+
+    const description = document.createElement('p');
+    description.textContent =
+      typeName + ' - ' + surface.name +
+      ' | ' + surface.width + ' × ' + surface.height +
+      ' m | ' + surface.area.toFixed(2) + ' m²';
+
+    const remove = document.createElement('button');
+    remove.textContent = 'Eliminar';
+
+    remove.onclick = () => {
+      room.surfaces = room.surfaces.filter(s => s.id !== surface.id);
+      saveProjects();
+      renderSurfaces();
+    };
+
+    item.append(description, remove);
+    list.appendChild(item);
+  });
+
+  if (room.surfaces.length === 0) {
+    list.innerHTML = '<p>Esta habitación todavía no tiene superficies.</p>';
+  }
+}
+
+document.getElementById('surfaceWidth').addEventListener('input', updateSurfaceArea);
+document.getElementById('surfaceHeight').addEventListener('input', updateSurfaceArea);
+
+function updateSurfaceArea() {
+  const width = Number(document.getElementById('surfaceWidth').value) || 0;
+  const height = Number(document.getElementById('surfaceHeight').value) || 0;
+
+  document.getElementById('surfaceArea').textContent =
+    (width * height).toFixed(2) + ' m²';
+}
+  /* DISEÑADOR FOTOGRÁFICO */
+
+function openDesigner() {
+  const p = projects.find(x => x.id === activeId);
+  if (!p) return;
+
+  image = null;
+  lines = p.design?.lines || [];
+  scale = p.design?.scale || 0;
+  zoom = 1;
+  first = null;
+  selectedLine = -1;
+  calibration = false;
+
+  document.getElementById('known').value = '';
+  document.getElementById('editLineMeasure').value = '';
+  document.getElementById('hint').textContent = 'Carga una imagen o continúa con tu diseño guardado.';
+  document.getElementById('editHint').textContent = 'Selecciona una línea para modificarla.';
+
+  if (p.design?.image) {
+    const im = new Image();
+
+    im.onload = () => {
+      image = im;
+
+      // Compatibilidad con trazos guardados anteriormente.
+      lines = lines.map(l => {
+        if (l.x1 <= 1 && l.y1 <= 1 && l.x2 <= 1 && l.y2 <= 1) {
+          return {
+            ...l,
+            x1: l.x1 * image.width,
+            y1: l.y1 * image.height,
+            x2: l.x2 * image.width,
+            y2: l.y2 * image.height
+          };
+        }
+        return l;
+      });
+
+      show('designer');
+      resizeCanvas();
+      renderLines();
+    };
+
+    im.src = p.design.image;
+  } else {
+    show('designer');
+    renderLines();
+    draw();
+  }
+}
+
+function loadImage(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith('image/')) {
+    alert('Selecciona una imagen válida.');
+    input.value = '';
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = e => {
+    const im = new Image();
+
+    im.onload = () => {
+      image = im;
+      lines = [];
+      scale = 0;
+      zoom = 1;
+      first = null;
+      selectedLine = -1;
+      calibration = false;
+
+      resizeCanvas();
+      renderLines();
+
+      document.getElementById('hint').textContent =
+        'Imagen cargada. Puedes calibrar la escala o comenzar a dibujar.';
+    };
+
+    im.onerror = () => alert('No se pudo abrir la imagen.');
+    im.src = e.target.result;
+  };
+
+  reader.readAsDataURL(file);
+  input.value = '';
+}
+
+function resizeCanvas() {
+  if (!canvas) return;
+
+  const w = canvas.parentElement.clientWidth;
+  const h = Math.min(window.innerHeight * 0.55, 520);
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  canvas.width = Math.max(280, w) * dpr;
+  canvas.height = Math.max(260, h) * dpr;
+
+  canvas.style.height = h + 'px';
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  draw();
+}
+
+function canvasSize() {
+  const r = canvas.getBoundingClientRect();
+  return { width: r.width, height: r.height };
+}
+
+function imageRect() {
+  if (!image) return null;
+
+  const size = canvasSize();
+
+  const base = Math.min(
+    size.width / image.width,
+    size.height / image.height
+  );
+
+  const s = base * zoom;
+
+  const w = image.width * s;
+  const h = image.height * s;
+
+  return {
+    x: (size.width - w) / 2,
+    y: (size.height - h) / 2,
+    w,
+    h
+  };
+}
+
+function imageToCanvas(x, y) {
+  const r = imageRect();
+
+  return {
+    x: r.x + (x / image.width) * r.w,
+    y: r.y + (y / image.height) * r.h
+  };
+}
+
+function canvasToImage(x, y) {
+  const r = imageRect();
+
+  return {
+    x: Math.max(0, Math.min(image.width, (x - r.x) / r.w * image.width)),
+    y: Math.max(0, Math.min(image.height, (y - r.y) / r.h * image.height))
+  };
+}
+
+function draw() {
+  if (!canvas || !ctx) return;
+
+  const size = canvasSize();
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#e5eaee';
+  ctx.fillRect(0, 0, size.width, size.height);
+
+  const r = imageRect();
+
+  if (image && r) {
+    ctx.drawImage(image, r.x, r.y, r.w, r.h);
+  }
+
+  lines.forEach((l, i) => {
+    const a = imageToCanvas(l.x1, l.y1);
+    const b = imageToCanvas(l.x2, l.y2);
+
+    ctx.strokeStyle = i === selectedLine ? '#176b87' : '#e34234';
+    ctx.lineWidth = i === selectedLine ? 5 : 3;
+
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+
+    drawHandle(a);
+    drawHandle(b);
+
+    const real = lineLength(l);
+
+    const label = l.realLength
+      ? l.realLength.toFixed(2) + ' m'
+      : scale
+        ? real.toFixed(2) + ' m'
+        : 'Sin escala';
+
+    ctx.fillStyle = '#17212b';
+    ctx.font = 'bold 12px system-ui';
+
+    ctx.fillText(
+      l.type + ' · ' + label,
+      (a.x + b.x) / 2 + 5,
+      (a.y + b.y) / 2 - 7
+    );
+  });
+
+  if (first) {
+    const p = imageToCanvas(first.x, first.y);
+
+    ctx.fillStyle = '#176b87';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawHandle(p) {
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#176b87';
+  ctx.lineWidth = 2;
+
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+}
+
+function point(e) {
+  const r = canvas.getBoundingClientRect();
+
+  return {
+    x: e.clientX - r.left,
+    y: e.clientY - r.top
+  };
+}
+
+function lineLength(l) {
+  if (!image) return 0;
+
+  const dx = l.x2 - l.x1;
+  const dy = l.y2 - l.y1;
+
+  const pixels = Math.hypot(dx, dy);
+
+  if (l.realLength > 0) return l.realLength;
+  if (!scale) return 0;
+
+  return pixels / scale;
+}
+
+function distanceToSegment(p, a, b) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+
+  if (dx === 0 && dy === 0) {
+    return Math.hypot(p.x - a.x, p.y - a.y);
+  }
+
+  const t = Math.max(0, Math.min(1,
+    ((p.x - a.x) * dx + (p.y - a.y) * dy) /
+    (dx * dx + dy * dy)
+  ));
+
+  const x = a.x + t * dx;
+  const y = a.y + t * dy;
+
+  return Math.hypot(p.x - x, p.y - y);
+}
+
+function findLine(p) {
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const a = imageToCanvas(lines[i].x1, lines[i].y1);
+    const b = imageToCanvas(lines[i].x2, lines[i].y2);
+
+    if (Math.hypot(p.x - a.x, p.y - a.y) < 18) {
+      return { index: i, endpoint: 1 };
+    }
+
+    if (Math.hypot(p.x - b.x, p.y - b.y) < 18) {
+      return { index: i, endpoint: 2 };
+    }
+
+    if (distanceToSegment(p, a, b) < 10) {
+      return { index: i, endpoint: 0 };
+    }
+  }
+
+  return null;
+}
+
+canvas.addEventListener('pointerdown', e => {
+  if (!image) {
+    document.getElementById('hint').textContent =
+      'Primero carga una fotografía o plano.';
+    return;
+  }
+
+  e.preventDefault();
+
+  const p = point(e);
+
+  // Seleccionar una línea o mover uno de sus extremos.
+  const found = findLine(p);
+
+  if (found) {
+    selectedLine = found.index;
+
+    if (found.endpoint !== 0) {
+      dragPoint = found.endpoint;
+      canvas.setPointerCapture(e.pointerId);
+    }
+
+    const l = lines[selectedLine];
+
+    document.getElementById('editLineMeasure').value =
+      lineLength(l).toFixed(2);
+
+    document.getElementById('editHint').textContent =
+      'Línea seleccionada. Puedes modificar su medida o arrastrar sus extremos.';
+
+    draw();
+    renderLines();
+    return;
+  }
+
+  selectedLine = -1;
+
+  const imgPoint = canvasToImage(p.x, p.y);
+
+  if (!first) {
+    first = imgPoint;
+
+    document.getElementById('hint').textContent =
+      'Marca el segundo extremo de la línea.';
+
+    draw();
+    return;
+  }
+
+  const second = imgPoint;
+
+  if (Math.hypot(second.x - first.x, second.y - first.y) < 2) {
+    first = null;
+    draw();
+    return;
+  }
+
+  if (calibration) {
+    const known = Number(document.getElementById('known').value);
+    const pixels = Math.hypot(
+      second.x - first.x,
+      second.y - first.y
+    );
+
+    if (known > 0 && pixels > 0) {
+      scale = pixels / known;
+
+      lines.forEach(l => {
+        delete l.realLength;
+      });
+
+      document.getElementById('hint').textContent =
+        'Escala calibrada correctamente.';
+    } else {
+      document.getElementById('hint').textContent =
+        'La distancia no es válida.';
+    }
+
+    calibration = false;
+  } else {
+    lines.push({
+      x1: first.x,
+      y1: first.y,
+      x2: second.x,
+      y2: second.y,
+      type: document.getElementById('element').value
+    });
+
+    document.getElementById('hint').textContent =
+      'Línea agregada. Puedes dibujar otra o seleccionar una existente.';
+  }
+
+  first = null;
+  draw();
+  renderLines();
+});
+
+canvas.addEventListener('pointermove', e => {
+  if (!dragPoint || selectedLine < 0 || !image) return;
+
+  const p = point(e);
+  const imgPoint = canvasToImage(p.x, p.y);
+  const l = lines[selectedLine];
+
+  if (dragPoint === 1) {
+    l.x1 = imgPoint.x;
+    l.y1 = imgPoint.y;
+  } else {
+    l.x2 = imgPoint.x;
+    l.y2 = imgPoint.y;
+  }
+
+  draw();
+  renderLines();
+});
+
+canvas.addEventListener('pointerup', () => {
+  dragPoint = null;
+});
+
+canvas.addEventListener('pointercancel', () => {
+  dragPoint = null;
+});
+
+function calibrate() {
+  if (!image) {
+    alert('Primero carga una imagen.');
+    return;
+  }
+
+  if (Number(document.getElementById('known').value) <= 0) {
+    alert('Escribe una distancia conocida en metros.');
+    return;
+  }
+
+  calibration = true;
+  first = null;
+  selectedLine = -1;
+
+  document.getElementById('hint').textContent =
+    'Marca los dos extremos de una distancia real conocida.';
+
+  draw();
+}
+
+function undo() {
+  if (first) {
+    first = null;
+  } else if (lines.length) {
+    lines.pop();
+  }
+
+  selectedLine = -1;
+  draw();
+  renderLines();
+}
+
+function zoomImage(factor) {
+  if (!image) {
+    alert('Primero carga una imagen.');
+    return;
+  }
+
+  zoom = Math.max(1, Math.min(5, zoom * factor));
+  draw();
+}
+
+function resetZoom() {
+  zoom = 1;
+  draw();
+}
+
+function applyLineMeasure() {
+  if (selectedLine < 0 || !lines[selectedLine]) {
+    alert('Primero selecciona una línea.');
+    return;
+  }
+
+  const measure = Number(
+    document.getElementById('editLineMeasure').value
+  );
+
+  if (measure <= 0) {
+    alert('Escribe una medida válida en metros.');
+    return;
+  }
+
+  lines[selectedLine].realLength = measure;
+
+  draw();
+  renderLines();
+
+  document.getElementById('editHint').textContent =
+    'Medida actualizada. Guarda el diseño para conservar los cambios.';
+}
+
+function deleteSelectedLine() {
+  if (selectedLine < 0 || !lines[selectedLine]) {
+    alert('Primero selecciona una línea.');
+    return;
+  }
+
+  lines.splice(selectedLine, 1);
+  selectedLine = -1;
+
+  document.getElementById('editLineMeasure').value = '';
+  document.getElementById('editHint').textContent =
+    'Línea eliminada.';
+
+  draw();
+  renderLines();
+}
+
+function renderLines() {
+  const el = document.getElementById('lineList');
+  el.innerHTML = '';
+
+  if (!lines.length) {
+    el.textContent = 'Sin trazos.';
+    return;
+  }
+
+  lines.forEach((l, i) => {
+    const div = document.createElement('div');
+    div.className = 'project';
+
+    const measure = l.realLength
+      ? l.realLength.toFixed(2) + ' m'
+      : scale
+        ? lineLength(l).toFixed(2) + ' m'
+        : 'Sin escala';
+
+    div.textContent = (i + 1) + '. ' + l.type + ' — ' + measure;
+
+    div.style.cursor = 'pointer';
+
+    if (i === selectedLine) {
+      div.style.background = '#e5edf1';
+    }
+
+    div.onclick = () => {
+      selectedLine = i;
+      document.getElementById('editLineMeasure').value =
+        lineLength(l).toFixed(2);
+
+      document.getElementById('editHint').textContent =
+        'Línea seleccionada. Puedes editar su medida o sus extremos.';
+
+      draw();
+      renderLines();
+    };
+
+    el.appendChild(div);
+  });
+}
+
+function saveDesign() {
+  if (!image) {
+    alert('Primero carga una fotografía o plano.');
+    return;
+  }
+
+  const p = projects.find(x => x.id === activeId);
+  if (!p) return;
+
+  const temp = document.createElement('canvas');
+  temp.width = image.naturalWidth;
+  temp.height = image.naturalHeight;
+
+  temp.getContext('2d').drawImage(image, 0, 0);
+
+  p.design = {
+    image: temp.toDataURL('image/jpeg', 0.75),
+    lines: lines,
+    scale: scale,
+    saved: new Date().toISOString()
+  };
+
+  try {
+    saveProjects();
+    alert('Diseño guardado en el proyecto.');
+  } catch (e) {
+    alert('No se pudo guardar. Prueba con una fotografía más pequeña.');
+  }
+}
+
+window.addEventListener('resize', () => {
+  if (!document.getElementById('designer').classList.contains('hidden')) {
+    resizeCanvas();
+  }
+});
+
+</script>
+</body>
+</html>
++total.toFixed(2)+' MXN</h3>';show('budget');}function printBudget(){window.print();}function shareBudget(){const p=projects.find(x=>x.id===activeId),e=getCalc();if(!p||!e)return;location.href='https://wa.me/?text='+encodeURIComponent('Presupuesto '+p.name+' Área '+e.area.toFixed(2)+' m2 Placas '+e.boards+' Postes '+e.posts);}function coming(name) {
   alert(name + ' se implementará en una siguiente etapa.');
 }
 
