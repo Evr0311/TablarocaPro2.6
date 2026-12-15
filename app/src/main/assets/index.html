@@ -426,7 +426,33 @@ function openProject(id) {
   show('workspace');
 }
 
-function open2D(){const p=projects.find(x=>x.id===activeId);if(!p)return;p.elements2d=p.elements2d||[];render2D();show('designer2d');}function render2D(){const p=projects.find(x=>x.id===activeId),el=document.getElementById('d2List');el.innerHTML='';(p.elements2d||[]).forEach((v,i)=>{const d=document.createElement('p');d.textContent=(i+1)+'. '+v.name+' '+v.width+' x '+v.height+' m';el.appendChild(d);});}function add2DElement(){const p=projects.find(x=>x.id===activeId),w=Number(d2Width.value),h=Number(d2Height.value);if(!p||w<=0||h<=0){alert('Medidas inválidas');return;}p.elements2d=p.elements2d||[];p.elements2d.push({name:d2Name.value||'Elemento',width:w,height:h});saveProjects();render2D();}function open3D(){const p=projects.find(x=>x.id===activeId),w=Number(p.system?.width)||2.4,h=Number(p.system?.height)||2.4;preview3dContent.innerHTML='<svg viewBox="0 0 320 220" style="width:100%"><polygon points="40,180 200,180 270,135 110,135" fill="#d9e3e8" stroke="#456"/><polygon points="40,180 40,60 200,60 200,180" fill="#eef3f5" stroke="#456"/><polygon points="200,60 270,15 270,135 200,180" fill="#c5d6df" stroke="#456"/><text x="100" y="205">'+w.toFixed(2)+' m</text><text x="10" y="120">'+h.toFixed(2)+' m</text></svg>';show('preview3d');}function getCalc(){const p=projects.find(x=>x.id===activeId);if(!p)return null;let a=0;if(p.system?.width&&p.system?.height)a=p.system.width*p.system.height*(p.system.faces||1)*(p.system.layers||1);(p.rooms||[]).forEach(r=>(r.surfaces||[]).forEach(v=>a+=v.area));(p.elements2d||[]).forEach(v=>a+=v.width*v.height);return {area:a,boards:Math.ceil(a/2.9768*1.1),posts:p.system?.width?Math.ceil(p.system.width/(Number(p.system.spacing)||.41)+1):0};}function openCalculator(){const e=getCalc();if(!e)return;calcResults.innerHTML='<p>Área: '+e.area.toFixed(2)+' m²</p><p>Placas: '+e.boards+'</p><p>Postes estimados: '+e.posts+'</p>';show('calculator');}function openBudget(){
+function open2D(){const p=projects.find(x=>x.id===activeId);if(!p)return;p.elements2d=p.elements2d||[];render2D();show('designer2d');}function render2D(){const p=projects.find(x=>x.id===activeId),el=document.getElementById('d2List');el.innerHTML='';(p.elements2d||[]).forEach((v,i)=>{const d=document.createElement('p');d.textContent=(i+1)+'. '+v.name+' '+v.width+' x '+v.height+' m';el.appendChild(d);});}function add2DElement(){const p=projects.find(x=>x.id===activeId),w=Number(d2Width.value),h=Number(d2Height.value);if(!p||w<=0||h<=0){alert('Medidas inválidas');return;}p.elements2d=p.elements2d||[];p.elements2d.push({name:d2Name.value||'Elemento',width:w,height:h});saveProjects();render2D();}function open3D(){const p=projects.find(x=>x.id===activeId),w=Number(p.system?.width)||2.4,h=Number(p.system?.height)||2.4;preview3dContent.innerHTML='<svg viewBox="0 0 320 220" style="width:100%"><polygon points="40,180 200,180 270,135 110,135" fill="#d9e3e8" stroke="#456"/><polygon points="40,180 40,60 200,60 200,180" fill="#eef3f5" stroke="#456"/><polygon points="200,60 270,15 270,135 200,180" fill="#c5d6df" stroke="#456"/><text x="100" y="205">'+w.toFixed(2)+' m</text><text x="10" y="120">'+h.toFixed(2)+' m</text></svg>';show('preview3d');}function getCalc(){
+  const p=projects.find(x=>x.id===activeId);if(!p)return null;
+  let area=0,systemArea=0,wallArea=0;
+  const s=p.system;
+  if(s&&Number(s.width)>0&&Number(s.height)>0){
+    const raw=Number(s.width)*Number(s.height);
+    const doubleFace=['muro_divisor','muro_doble_estructura'].includes(s.type)?(Number(s.faces)||2):1;
+    systemArea=raw*doubleFace*(Number(s.layers)||1);
+    area+=systemArea;
+  }
+  (p.rooms||[]).forEach(r=>(r.surfaces||[]).forEach(v=>{
+    if(v.type==='muro'||v.type==='techo'){area+=Number(v.area)||0;wallArea+=v.type==='muro'?(Number(v.area)||0):0;}
+  }));
+  (p.elements2d||[]).forEach(v=>{area+=(Number(v.width)||0)*(Number(v.height)||0);});
+  const waste=Math.max(0,Math.min(50,Number(s?.waste??10)))/100;
+  const boards=area>0?Math.ceil(area*(1+waste)/2.9768):0;
+  const isWall=s&&['muro_divisor','muro_doble_estructura','forro_muro','lambrin','muro_curvo','muro_inclinado','muro_acustico','muro_termico','muro_humedad','muro_fuego'].includes(s.type);
+  const spacing=s?.spacing==='custom'?Number(s.customSpacing):Number(s?.spacing||0.41);
+  const posts=isWall&&spacing>0?Math.ceil(Number(s.width)/spacing+1)*Math.ceil(Number(s.height)/3.05):0;
+  const channels=isWall?Math.ceil((Number(s.width)*2)/3.05):0;
+  return {area,systemArea,boards,posts,channels,waste:waste*100,spacing};
+}
+function openCalculator(){
+  const e=getCalc();if(!e)return;
+  calcResults.innerHTML='<p>Área considerada: <b>'+e.area.toFixed(2)+' m²</b></p><p>Desperdicio aplicado: '+e.waste.toFixed(0)+'%</p><p>Placas estimadas: <b>'+e.boards+'</b></p><p>Postes estimados: <b>'+e.posts+'</b></p><p>Canales estimados: <b>'+e.channels+'</b></p><p class="muted">Cálculo preliminar. No sustituye el despiece de obra: vanos, refuerzos, alturas, empalmes, capas y especificación del fabricante pueden modificar cantidades.</p>';
+  show('calculator');
+}function openBudget(){
   const e=getCalc(),p=projects.find(x=>x.id===activeId);
   if(!e||!p)return;
   const items=[];
@@ -1312,7 +1338,7 @@ function loadMaterials(){
 }
 let materialCatalog=loadMaterials();
 function saveMaterials(){localStorage.setItem(MATERIAL_KEY,JSON.stringify(materialCatalog));}
-function materialById(id){return materialCatalog.find(x=>x.id===id)||DEFAULT_MATERIALS.find(x=>x.id===id)||{id,name:id,unit:'pieza',price:0};}
+function materialById(id){return materialCatalog.find(x=>x.id===id)||{id,name:id,unit:'pieza',price:0};}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderMaterials(){
   const el=document.getElementById('materialList');if(!el)return;
@@ -3897,11 +3923,11 @@ function addMaterial(){
 function loadBusiness(){try{return JSON.parse(localStorage.getItem(BUSINESS_KEY)||'{}')||{};}catch(e){return {};}}
 function openBusiness(){
   const b=loadBusiness();
-  bizName.value=b.name||'';bizPhone.value=b.phone||'';bizAddress.value=b.address||'';bizEmail.value=b.email||'';bizTerms.value=b.terms||'';
+  document.getElementById('bizName').value=b.name||'';document.getElementById('bizPhone').value=b.phone||'';document.getElementById('bizAddress').value=b.address||'';document.getElementById('bizEmail').value=b.email||'';document.getElementById('bizTerms').value=b.terms||'';
   show('business');
 }
 function saveBusiness(){
-  const b={name:bizName.value.trim(),phone:bizPhone.value.trim(),address:bizAddress.value.trim(),email:bizEmail.value.trim(),terms:bizTerms.value.trim()};
+  const b={name:document.getElementById('bizName').value.trim(),phone:document.getElementById('bizPhone').value.trim(),address:document.getElementById('bizAddress').value.trim(),email:document.getElementById('bizEmail').value.trim(),terms:document.getElementById('bizTerms').value.trim()};
   localStorage.setItem(BUSINESS_KEY,JSON.stringify(b));alert('Datos del negocio guardados.');
 }
 document.querySelector('button[onclick="show(\'materials\')"]').addEventListener('click',renderMaterials);
