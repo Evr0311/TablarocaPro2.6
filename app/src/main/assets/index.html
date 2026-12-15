@@ -158,14 +158,44 @@ small,.muted{color:#687581}
 
 <label>Seleccionar sistema</label>
 <select id="systemType">
-<option value="muro_divisor">Muro divisor</option>
-<option value="forro_muro">Forro de muro</option>
-<option value="plafon">Plafón corrido</option>
-<option value="plafon_reticular">Plafón reticular</option>
-<option value="cajillo">Cajillo</option>
-<option value="lambrin">Lambrín</option>
+<optgroup label="Muros y divisiones">
+<option value="muro_divisor">Muro divisor sencillo</option>
+<option value="muro_doble_estructura">Muro divisor doble estructura</option>
+<option value="forro_muro">Forro de muro existente</option>
+<option value="lambrin">Lambrín de tablaroca</option>
+<option value="muro_curvo">Muro curvo</option>
+<option value="muro_inclinado">Muro inclinado</option>
+<option value="muro_acustico">Muro con aislamiento acústico</option>
+<option value="muro_termico">Muro con aislamiento térmico</option>
 <option value="muro_humedad">Muro resistente a humedad</option>
 <option value="muro_fuego">Muro resistente al fuego</option>
+</optgroup>
+<optgroup label="Plafones y techos">
+<option value="plafon">Plafón corrido</option>
+<option value="plafon_suspendido">Plafón suspendido</option>
+<option value="plafon_directo">Plafón directo</option>
+<option value="plafon_reticular">Plafón reticular</option>
+<option value="plafon_desmontable">Plafón desmontable</option>
+<option value="plafon_inclinado">Plafón inclinado</option>
+<option value="plafon_niveles">Plafón a diferentes niveles</option>
+<option value="plafon_decorativo">Plafón decorativo</option>
+</optgroup>
+<optgroup label="Elementos decorativos">
+<option value="cajillo">Cajillo</option>
+<option value="faldon">Faldón</option>
+<option value="cenefa">Cenefa</option>
+<option value="garganta_led">Garganta para iluminación LED</option>
+<option value="arco">Arco</option>
+<option value="columna">Columna decorativa</option>
+<option value="nicho">Nicho</option>
+<option value="moldura">Moldura decorativa</option>
+</optgroup>
+<optgroup label="Muebles y estructuras">
+<option value="closet">Clóset</option>
+<option value="cajonera">Cajonera</option>
+<option value="librero_repisas">Librero y repisas</option>
+<option value="centro_entretenimiento">Centro de entretenimiento</option>
+</optgroup>
 </select>
 
 <label>Ancho (metros)</label>
@@ -407,7 +437,7 @@ function updateSystemFaces() {
   const type = document.getElementById('systemType').value;
 
   document.getElementById('systemFacesBox').style.display =
-    type === 'muro_divisor' ? 'block' : 'none';
+    ['muro_divisor', 'muro_doble_estructura'].includes(type) ? 'block' : 'none';
 }
 
 document.getElementById('systemType').addEventListener('change', updateSystemFaces);
