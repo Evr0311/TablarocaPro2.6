@@ -40,6 +40,12 @@
   if(save)section.insertBefore(panel,save);else section.appendChild(panel);
   $('ceAdd').addEventListener('click',addElement);
  }
+ function packLengths(cuts,profile,stock=3.05){
+  const pieces=[];cuts.filter(x=>x.profile===profile).forEach(x=>{for(let i=0;i<x.qty;i++)pieces.push(x.length)});
+  pieces.sort((a,b)=>b-a);const bars=[];
+  pieces.forEach(length=>{let bar=bars.find(x=>x.remaining+1e-9>=length);if(!bar){bar={remaining:stock,cuts:[]};bars.push(bar)}bar.cuts.push(length);bar.remaining-=length});
+  return bars;
+ }
  function takeoff(p){
   const elements=Array.isArray(p?.constructionElements)?p.constructionElements:[];
   const cuts=[];let totalBoard=0,totalPosts=0,totalChannels=0;
@@ -60,12 +66,12 @@
    else if(frame==='repisa'){add('Canal',2,dw,'Soporte frontal y posterior');add('Poste',2,Math.max(0,d-num(f.depthFaces)*b),'Soportes laterales')}
    else if(frame==='refuerzo'){add('Poste',1,dh,'Refuerzo vertical');add('Canal',1,dw,'Refuerzo horizontal')}
   }
-  const sheets=Math.ceil(totalBoard/2.9768),postStock=Math.ceil(totalPosts/3.05),channelStock=Math.ceil(totalChannels/3.05),rows=[];
+  const sheets=Math.ceil(totalBoard/2.9768),postBars=packLengths(cuts,'Poste'),channelBars=packLengths(cuts,'Canal'),postStock=postBars.length,channelStock=channelBars.length,rows=[];
   function priceRow(id,q){if(q>0){const m=typeof mat==='function'?mat(id):{name:id,unit:'pieza',price:0};rows.push({name:m.name,unit:m.unit,q,price:num(m.price),total:q*num(m.price)});}}
   priceRow('placa',sheets);priceRow('poste',postStock);priceRow('canal',channelStock);
   priceRow('pija_yeso',sheets?Math.ceil(sheets*30/100):0);priceRow('pija_metal',(postStock+channelStock)?Math.ceil((postStock+channelStock)*8/100):0);
   priceRow('cinta',totalBoard?Math.ceil(totalBoard/75):0);priceRow('redimix',totalBoard?Math.ceil(totalBoard*.35/7.5):0);
-  return {cuts,boardArea:totalBoard,sheets,postLm:totalPosts,channelLm:totalChannels,postStock,channelStock,rows,extraTotal:rows.reduce((s,r)=>s+r.total,0)};
+  return {cuts,boardArea:totalBoard,sheets,postLm:totalPosts,channelLm:totalChannels,postStock,channelStock,postBars,channelBars,rows,extraTotal:rows.reduce((s,r)=>s+r.total,0)};
  }
  function render(){
   const p=getProject(),list=$('ceList');if(!p||!list)return;
@@ -79,7 +85,8 @@
    remove.addEventListener('click',()=>{p.constructionElements.splice(i,1);state().saveProjects();render()});card.append(title,info,remove);list.appendChild(card);
   });
   const t=takeoff(p),out=$('ceTakeoff');if(!out)return;
-  out.innerHTML='<p>Postes: <b>'+t.postLm.toFixed(2)+' m</b> · '+t.postStock+' piezas de 3.05 m</p><p>Canales: <b>'+t.channelLm.toFixed(2)+' m</b> · '+t.channelStock+' piezas de 3.05 m</p><p>Placa: <b>'+t.boardArea.toFixed(2)+' m²</b> · '+t.sheets+' placas</p>'+t.cuts.map(x=>'<p>'+esc(x.element)+' — '+x.profile+': '+x.qty+' × '+x.length.toFixed(3)+' m ('+esc(x.reason)+')</p>').join('')+'<h4>Materiales y costo adicional</h4>'+t.rows.map(x=>'<p>'+esc(x.name)+': '+x.q+' '+esc(x.unit)+' · $'+x.total.toFixed(2)+'</p>').join('')+'<p><b>Subtotal adicional: $'+t.extraTotal.toFixed(2)+' MXN</b></p>';
+  const plan=(label,bars)=>'<p><b>'+label+' — plan de corte:</b> '+bars.map((bar,i)=>'P'+(i+1)+': '+bar.cuts.map(v=>v.toFixed(3)+' m').join(' + ')+' (sobrante '+bar.remaining.toFixed(3)+' m)').join(' | ')+'</p>';
+  out.innerHTML='<p>Postes: <b>'+t.postLm.toFixed(2)+' m</b> · '+t.postStock+' piezas comerciales de 3.05 m</p><p>Canales: <b>'+t.channelLm.toFixed(2)+' m</b> · '+t.channelStock+' piezas comerciales de 3.05 m</p>'+plan('Postes',t.postBars)+plan('Canales',t.channelBars)+<p>Placa: <b>'+t.boardArea.toFixed(2)+' m²</b> · '+t.sheets+' placas</p>'+t.cuts.map(x=>'<p>'+esc(x.element)+' — '+x.profile+': '+x.qty+' × '+x.length.toFixed(3)+' m ('+esc(x.reason)+')</p>').join('')+'<h4>Materiales y costo adicional</h4>'+t.rows.map(x=>'<p>'+esc(x.name)+': '+x.q+' '+esc(x.unit)+' · $'+x.total.toFixed(2)+'</p>').join('')+'<p><b>Subtotal adicional: $'+t.extraTotal.toFixed(2)+' MXN</b></p>';
  }
  function addElement(){
   const p=getProject();if(!p){alert('No hay proyecto activo.');return}
@@ -94,12 +101,12 @@
  const oldCalc=window.openCalculator;
  if(typeof oldCalc==='function')window.openCalculator=function(){
   oldCalc();const t=takeoff(getProject()),box=$('calcResults');if(!box)return;const base=typeof getCalc==='function'?getCalc():null;
-  box.innerHTML+='<h3>Despiece de elementos independientes</h3><p>Postes: '+t.postStock+' piezas de 3.05 m ('+t.postLm.toFixed(2)+' m)</p><p>Canales: '+t.channelStock+' piezas de 3.05 m ('+t.channelLm.toFixed(2)+' m)</p><p>Placas: '+t.sheets+' ('+t.boardArea.toFixed(2)+' m²)</p>'+t.cuts.map(x=>'<p>'+esc(x.element)+' — '+x.profile+': '+x.qty+' × '+x.length.toFixed(3)+' m</p>').join('')+t.rows.map(x=>'<p>'+esc(x.name)+': '+x.q+' '+esc(x.unit)+' · $'+x.total.toFixed(2)+'</p>').join('')+'<p><b>Subtotal adicional: $'+t.extraTotal.toFixed(2)+' MXN</b></p><p><b>Total combinado estimado: $'+(num(base?.total)+t.extraTotal).toFixed(2)+' MXN</b></p><p class="muted">El despiece se suma como adicional. No registres el mismo elemento también en el cálculo general.</p>';
+  const plan=(label,bars)=>'<p>'+label+': '+bars.map((bar,i)=>'P'+(i+1)+' ['+bar.cuts.map(v=>v.toFixed(3)+' m').join(' + ')+']').join(' · ')+'</p>';box.innerHTML+='<h3>Despiece de elementos independientes</h3><p>Postes: '+t.postStock+' piezas comerciales de 3.05 m ('+t.postLm.toFixed(2)+' m)</p><p>Canales: '+t.channelStock+' piezas comerciales de 3.05 m ('+t.channelLm.toFixed(2)+' m)</p>'+plan('Plan de corte postes',t.postBars)+plan('Plan de corte canales',t.channelBars)+<p>Placas: '+t.sheets+' ('+t.boardArea.toFixed(2)+' m²)</p>'+t.cuts.map(x=>'<p>'+esc(x.element)+' — '+x.profile+': '+x.qty+' × '+x.length.toFixed(3)+' m</p>').join('')+t.rows.map(x=>'<p>'+esc(x.name)+': '+x.q+' '+esc(x.unit)+' · $'+x.total.toFixed(2)+'</p>').join('')+'<p><b>Subtotal adicional: $'+t.extraTotal.toFixed(2)+' MXN</b></p><p><b>Total combinado estimado: $'+(num(base?.total)+t.extraTotal).toFixed(2)+' MXN</b></p><p class="muted">El despiece se suma como adicional. No registres el mismo elemento también en el cálculo general.</p>';
  };
  const oldBudget=window.openBudget;
  if(typeof oldBudget==='function')window.openBudget=function(){
   oldBudget();const t=takeoff(getProject()),box=$('budgetResults');if(!box)return;const base=typeof getCalc==='function'?getCalc():null;
-  box.innerHTML+='<hr><h3>Despiece adicional de elementos</h3><p>Postes: '+t.postStock+' piezas de 3.05 m; canales: '+t.channelStock+' piezas de 3.05 m; placas: '+t.sheets+'.</p>'+t.cuts.map(x=>'<p>'+esc(x.element)+' — '+x.profile+': '+x.qty+' × '+x.length.toFixed(3)+' m</p>').join('')+t.rows.map(x=>'<p>'+esc(x.name)+': '+x.q+' '+esc(x.unit)+' · $'+x.total.toFixed(2)+'</p>').join('')+'<p>Área de placa: '+t.boardArea.toFixed(2)+' m².</p><p><b>Subtotal adicional: $'+t.extraTotal.toFixed(2)+' MXN</b></p><p><b>Total combinado estimado: $'+(num(base?.total)+t.extraTotal).toFixed(2)+' MXN</b></p>';
+  const plan=(label,bars)=>'<p>'+label+': '+bars.map((bar,i)=>'P'+(i+1)+' ['+bar.cuts.map(v=>v.toFixed(3)+' m').join(' + ')+']').join(' · ')+'</p>';box.innerHTML+='<hr><h3>Despiece adicional de elementos</h3><p>Postes: '+t.postStock+' piezas comerciales de 3.05 m; canales: '+t.channelStock+' piezas comerciales de 3.05 m; placas: '+t.sheets+'.</p>'+plan('Plan de corte postes',t.postBars)+plan('Plan de corte canales',t.channelBars)+'+t.cuts.map(x=>'<p>'+esc(x.element)+' — '+x.profile+': '+x.qty+' × '+x.length.toFixed(3)+' m</p>').join('')+t.rows.map(x=>'<p>'+esc(x.name)+': '+x.q+' '+esc(x.unit)+' · $'+x.total.toFixed(2)+'</p>').join('')+'<p>Área de placa: '+t.boardArea.toFixed(2)+' m².</p><p><b>Subtotal adicional: $'+t.extraTotal.toFixed(2)+' MXN</b></p><p><b>Total combinado estimado: $'+(num(base?.total)+t.extraTotal).toFixed(2)+' MXN</b></p>';
  };
  const previousOpen=window.openSystems;
  if(typeof previousOpen==='function')window.openSystems=function(){previousOpen();ensureUI();render()};
