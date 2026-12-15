@@ -56,7 +56,7 @@
    if(frame==='panel'||frame==='doble'){
     const mult=frame==='doble'?2:1,studs=Math.max(2,Math.ceil(dw/spacing)+1);
     add('Canal',2*mult,dw,'Canales superior e inferior');add('Poste',studs*mult,dh,'Postes a '+spacing.toFixed(2)+' m');
-   }else if(frame==='marco){add('Canal',2,dw,'Travesaños');add('Poste',2,dh,'Montantes')}
+   }else if(frame==='marco'){add('Canal',2,dw,'Travesaños');add('Poste',2,dh,'Montantes')}
    else if(frame==='repisa'){add('Canal',2,dw,'Soporte frontal y posterior');add('Poste',2,Math.max(0,d-num(f.depthFaces)*b),'Soportes laterales')}
    else if(frame==='refuerzo'){add('Poste',1,dh,'Refuerzo vertical');add('Canal',1,dw,'Refuerzo horizontal')}
   }
