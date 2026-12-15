@@ -119,30 +119,3 @@
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>ensureUI());else ensureUI();
  window.addEventListener('pageshow',()=>{ensureUI();render()});
 })();
-+t.extraTotal.toFixed(2)+' MXN</b></p>'+depthNote;
- }
- function addElement(){
-  const p=getProject();if(!p){alert('No hay proyecto activo.');return}
-  const name=$('ceName').value.trim(),width=num($('ceWidth').value),height=num($('ceHeight').value),depth=num($('ceDepth').value),board=num($('ceBoard').value,.012);
-  if(!name){alert('Escribe el nombre del elemento.');return}
-  if(width<=0||height<=0||board<0){alert('Ingresa ancho y alto válidos y un espesor de placa no negativo.');return}
-  const faces={widthFaces:num($('ceWidthFaces').value),heightFaces:num($('ceHeightFaces').value),depthFaces:num($('ceDepthFaces').value)};
-  const el={id:Date.now().toString()+Math.random().toString(16).slice(2,6),name,type:$('ceType').value,condition:$('ceCondition').value,anchor:$('ceAnchor').value,frame:$('ceFrame').value,width,height,depth,board,spacing:num($('ceSpacing').value,.41),layers:num($('ceLayers').value,1),boardFaces:num($('ceBoardFaces').value,1),faces,createdAt:new Date().toISOString()};
-  p.constructionElements=Array.isArray(p.constructionElements)?p.constructionElements:[];p.constructionElements.push(el);state().saveProjects();$('ceName').value='';render();
- }
- window.getConstructionTakeoff=()=>takeoff(getProject());
- const oldCalc=window.openCalculator;
- if(typeof oldCalc==='function')window.openCalculator=function(){
-  oldCalc();const t=takeoff(getProject()),box=$('calcResults');if(!box)return;const base=typeof getCalc==='function'?getCalc():null;
-  const plan=(label,bars)=>'<p>'+label+': '+bars.map((bar,i)=>'P'+(i+1)+' ['+bar.cuts.map(v=>v.toFixed(3)+' m').join(' + ')+']').join(' · ')+'</p>';box.innerHTML+='<h3>Despiece de elementos independientes</h3><p>Postes: '+t.postStock+' piezas comerciales de 3.05 m ('+t.postLm.toFixed(2)+' m)</p><p>Canales: '+t.channelStock+' piezas comerciales de 3.05 m ('+t.channelLm.toFixed(2)+' m)</p>'+plan('Plan de corte postes',t.postBars)+plan('Plan de corte canales',t.channelBars)+ '<p>Placas: '+t.sheets+' ('+t.boardArea.toFixed(2)+' m²)</p>'+t.cuts.map(x=>'<p>'+esc(x.element)+' — '+x.profile+': '+x.qty+' × '+x.length.toFixed(3)+' m</p>').join('')+t.rows.map(x=>'<p>'+esc(x.name)+': '+x.q+' '+esc(x.unit)+' · $'+x.total.toFixed(2)+'</p>').join('')+'<p><b>Subtotal adicional: $'+t.extraTotal.toFixed(2)+' MXN</b></p><p><b>Total combinado estimado: $'+(num(base?.total)+t.extraTotal).toFixed(2)+' MXN</b></p><p class="muted">El despiece se suma como adicional. No registres el mismo elemento también en el cálculo general.</p>';
- };
- const oldBudget=window.openBudget;
- if(typeof oldBudget==='function')window.openBudget=function(){
-  oldBudget();const t=takeoff(getProject()),box=$('budgetResults');if(!box)return;const base=typeof getCalc==='function'?getCalc():null;
-  const plan=(label,bars)=>'<p>'+label+': '+bars.map((bar,i)=>'P'+(i+1)+' ['+bar.cuts.map(v=>v.toFixed(3)+' m').join(' + ')+']').join(' · ')+'</p>';box.innerHTML+='<hr><h3>Despiece adicional de elementos</h3><p>Postes: '+t.postStock+' piezas comerciales de 3.05 m; canales: '+t.channelStock+' piezas comerciales de 3.05 m; placas: '+t.sheets+'.</p>'+plan('Plan de corte postes',t.postBars)+plan('Plan de corte canales',t.channelBars)+t.cuts.map(x=>'<p>'+esc(x.element)+' — '+x.profile+': '+x.qty+' × '+x.length.toFixed(3)+' m</p>').join('')+t.rows.map(x=>'<p>'+esc(x.name)+': '+x.q+' '+esc(x.unit)+' · $'+x.total.toFixed(2)+'</p>').join('')+'<p>Área de placa: '+t.boardArea.toFixed(2)+' m².</p><p><b>Subtotal adicional: $'+t.extraTotal.toFixed(2)+' MXN</b></p><p><b>Total combinado estimado: $'+(num(base?.total)+t.extraTotal).toFixed(2)+' MXN</b></p>';
- };
- const previousOpen=window.openSystems;
- if(typeof previousOpen==='function')window.openSystems=function(){previousOpen();ensureUI();render()};
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>ensureUI());else ensureUI();
- window.addEventListener('pageshow',()=>{ensureUI();render()});
-})();
