@@ -894,6 +894,7 @@ function lineLength(l) {
 
   const pixels = Math.hypot(dx, dy);
 
+  if (l.realLength > 0) return l.realLength;
   if (!scale || !Number.isFinite(scale) || scale <= 0) return 0;
   return pixels / scale;
 }
